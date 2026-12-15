@@ -1,0 +1,5 @@
+{
+  "root": false,
+  "plugins": [{ "path": "../plugins/frontend.ts", "resolutionKind": "config" }],
+  "linter": { "rules": { "nursery": { "useAwaitInsteadOfThen": "error" } } }
+}

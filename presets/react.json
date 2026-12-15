@@ -1,0 +1,28 @@
+{
+  "root": false,
+  "plugins": [
+    { "path": "../plugins/hooks.ts", "resolutionKind": "config" },
+    { "path": "../plugins/web.ts", "resolutionKind": "config" }
+  ],
+  "linter": {
+    "rules": {
+      "nursery": {
+        "noReactDirectStateMutation": "error",
+        "useReactCompiler": "error"
+      },
+      "security": {
+        "noDangerouslySetInnerHtml": "error",
+        "noDangerouslySetInnerHtmlWithChildren": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/app/**/{page,layout,loading,template,default,not-found,error,global-error}.{tsx,jsx}",
+        "**/pages/**/*.{tsx,jsx}"
+      ],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    }
+  ]
+}

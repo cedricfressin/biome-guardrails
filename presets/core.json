@@ -1,0 +1,125 @@
+{
+  "root": false,
+  "plugins": [
+    { "path": "../plugins/core.ts", "resolutionKind": "config" },
+    { "path": "../plugins/cloudflare.ts", "resolutionKind": "config" }
+  ],
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUndeclaredDependencies": "error",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error"
+      },
+      "nursery": {
+        "noArrayDelete": "error",
+        "noChainedComparison": "error",
+        "noConstantComparisons": "error",
+        "noDoubleComparison": "error",
+        "noDuplicateTypeConstituents": "error",
+        "noFloatingPromises": "error",
+        "noImpliedEval": "error",
+        "noMissingThrow": "error",
+        "noMisusedPromises": "error",
+        "noMisusedSpread": "error",
+        "noNumberArgumentOutOfRange": "error",
+        "noObjectLiteralComparison": "error",
+        "noPromiseExecutorReturn": "error",
+        "noReturnInFinally": "error",
+        "noSelfImport": "error",
+        "noTripleSlashReference": "error",
+        "noUninvokedArrayCallback": "error",
+        "noUnsafeMemberAccess": "error",
+        "noUnsafeReturn": "error",
+        "noUnsafeTypeAssertion": "error",
+        "noUnsafeUnaryMinus": "error",
+        "noUselessAssignment": "error",
+        "noUselessBind": "error",
+        "noUselessParameterPropertyAssignment": "error",
+        "noUselessTypeAssertion": "error",
+        "useAwaitThenable": "error",
+        "useExhaustiveSwitchCases": {
+          "level": "error",
+          "options": { "requireExplicitCase": false }
+        },
+        "usePromiseRejectErrors": "error",
+        "useSetHas": "error",
+        "useValidCharacterComparison": "error",
+        "noInvalidFetchOptions": "error",
+        "noMagicArrayFlatDepth": "error",
+        "noUselessSpread": "error",
+        "useSetSize": "error",
+        "useCatchErrorName": "error",
+        "noInvalidRemoveEventListener": "error"
+      },
+      "performance": {
+        "noBarrelFile": "error",
+        "noReExportAll": "error",
+        "noAccumulatingSpread": "error"
+      },
+      "security": { "noGlobalEval": "error" },
+      "style": {
+        "noCommonJs": "error",
+        "noDefaultExport": "error",
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "useImportType": {
+          "level": "error",
+          "options": { "style": "separatedType" }
+        },
+        "useThrowOnlyError": "error",
+        "useErrorCause": "error"
+      },
+      "suspicious": {
+        "noConsole": "error",
+        "noDoubleEquals": {
+          "level": "error",
+          "options": { "ignoreNull": false }
+        },
+        "noExplicitAny": "error",
+        "noImportCycles": "error",
+        "noFocusedTests": "error",
+        "useArraySortCompare": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/index.ts"],
+      "linter": { "rules": { "performance": { "noBarrelFile": "off" } } }
+    },
+    {
+      "includes": ["**/*.config.*", "**/mocks/**", "**/*.stories.*"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    },
+    {
+      "includes": [
+        "**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts}",
+        "**/__tests__/**/*.{ts,tsx,mts,cts}"
+      ],
+      "linter": {
+        "rules": {
+          "nursery": { "noUnsafeMemberAccess": "off" },
+          "style": { "noNonNullAssertion": "off", "useThrowOnlyError": "off" },
+          "suspicious": { "noExplicitAny": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.{js,jsx,mjs,cjs}"],
+      "linter": {
+        "rules": {
+          "nursery": { "noUnsafeMemberAccess": "off", "noUnsafeReturn": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.test.{js,ts,tsx,jsx}", "**/test-utils/**"],
+      "linter": {
+        "rules": {
+          "suspicious": { "noConsole": "off", "noExplicitAny": "off" }
+        }
+      }
+    }
+  ]
+}

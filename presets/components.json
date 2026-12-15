@@ -1,0 +1,10 @@
+{
+  "root": false,
+  "plugins": [
+    {
+      "path": "../plugins/components.ts",
+      "resolutionKind": "config",
+      "includes": ["**/*.tsx"]
+    }
+  ]
+}

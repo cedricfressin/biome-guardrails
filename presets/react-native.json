@@ -1,0 +1,25 @@
+{
+  "root": false,
+  "plugins": [{ "path": "../plugins/hooks.ts", "resolutionKind": "config" }],
+  "linter": {
+    "rules": {
+      "correctness": {
+        "useHookAtTopLevel": "error",
+        "useExhaustiveDependencies": "error",
+        "useJsxKeyInIterable": "error",
+        "noNestedComponentDefinitions": "error"
+      },
+      "suspicious": { "noArrayIndexKey": "error" },
+      "nursery": {
+        "noReactDirectStateMutation": "error",
+        "useReactCompiler": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/app/**/*.{tsx,jsx}", "**/App.{tsx,jsx}"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    }
+  ]
+}

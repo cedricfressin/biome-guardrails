@@ -1,0 +1,10 @@
+{
+  "root": false,
+  "plugins": [
+    {
+      "path": "../plugins/routes.ts",
+      "resolutionKind": "config",
+      "includes": ["**/route.ts", "**/api/v0/**/schemas/**"]
+    }
+  ]
+}
