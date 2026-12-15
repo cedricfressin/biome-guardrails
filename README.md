@@ -4,10 +4,10 @@ Layer Factory AI and Cloudflare conventions over Ultracite. Run everything throu
 
 ## Install
 
-Use Git credentials with read access to this repository. In a project with an existing `.gitignore`, run:
+Use Git credentials with read access to this repository. The username in the URL tells Bun to clone through Git. Replace it with your GitHub login if needed. Keep tokens out of the URL. In a project with an existing `.gitignore`, run:
 
 ```sh
-bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 'git+https://github.com/cedricfressin/biome-guardrails.git#v0.1.0'
+bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 'git+https://cedricfressin@github.com/cedricfressin/biome-guardrails.git#v0.1.0'
 ```
 
 [Biome's JavaScript plugin API](https://biomejs.dev/guides/plugins/) is in developer preview. Keep the exact Biome version until the suite passes against a new runtime. The host supplies the plugin API.
