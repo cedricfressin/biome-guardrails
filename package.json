@@ -1,13 +1,32 @@
 {
-  "name": "@cedricfressin/biome-guardrails",
-  "version": "0.1.0",
+  "name": "biome-guardrails",
+  "version": "0.2.0",
   "description": "Factory and Cloudflare lint rules for Biome on top of Ultracite",
-  "repository": "github:cedricfressin/biome-guardrails",
+  "keywords": [
+    "biome",
+    "biome-plugin",
+    "ultracite",
+    "lint",
+    "typescript",
+    "react",
+    "react-native"
+  ],
+  "homepage": "https://github.com/cedricfressin/biome-guardrails#readme",
+  "bugs": "https://github.com/cedricfressin/biome-guardrails/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cedricfressin/biome-guardrails.git"
+  },
   "license": "Apache-2.0",
   "author": "Cédric Fressin <hello@cedricfressin.com>",
   "type": "module",
   "exports": {
-    "./*": "./presets/*.json"
+    ".": "./presets/guardrails.json",
+    "./backend": "./presets/backend.json",
+    "./components": "./presets/components.json",
+    "./frontend": "./presets/frontend.json",
+    "./organization": "./presets/organization.json",
+    "./routes": "./presets/routes.json"
   },
   "bin": {
     "biome-guardrails-files": "./bin/files.mjs"
@@ -35,5 +54,8 @@
   },
   "peerDependencies": {
     "@biomejs/biome": "2.6.11"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

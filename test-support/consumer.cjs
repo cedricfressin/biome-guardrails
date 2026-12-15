@@ -1,0 +1,96 @@
+'use strict'
+const { execFileSync, spawnSync } = require('node:child_process')
+const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = require('node:fs')
+const { join, resolve, dirname } = require('node:path')
+const { beforeAll, afterAll } = require('@jest/globals')
+
+let install
+beforeAll(() => {
+  install = mkdtempSync(resolve('.sandbox-'))
+  const archive =
+    process.env.GUARDRAILS_ARCHIVE ??
+    join(
+      install,
+      execFileSync(
+        'npm',
+        [
+          'pack',
+          '--offline',
+          '--silent',
+          '--ignore-scripts',
+          '--pack-destination',
+          install
+        ],
+        { encoding: 'utf8' }
+      ).trim()
+    )
+  const dest = join(install, 'node_modules/biome-guardrails')
+  mkdirSync(dest, { recursive: true })
+  execFileSync('tar', ['-xzf', archive, '-C', dest, '--strip-components=1'])
+}, 30_000)
+afterAll(() => {
+  if (install) {
+    rmSync(install, { recursive: true, force: true })
+  }
+})
+
+function diagnostics(
+  file,
+  code,
+  { extras = [], frameworks = [], config, files = {}, pluginsOnly = false } = {}
+) {
+  const cwd = mkdtempSync(join(install, 'project-'))
+  try {
+    const settings = config ?? {
+      extends: [
+        ...['core', ...frameworks].map((name) => `ultracite/biome/${name}`),
+        'biome-guardrails',
+        ...extras.map((name) => `biome-guardrails/${name}`)
+      ]
+    }
+    for (const [name, source] of Object.entries({
+      '.gitignore': 'node_modules/\n',
+      'package.json': '{"name":"consumer","private":true}',
+      'biome.json': JSON.stringify(settings),
+      ...files,
+      [file]: code
+    })) {
+      mkdirSync(dirname(join(cwd, name)), { recursive: true })
+      writeFileSync(join(cwd, name), source)
+    }
+    const result = spawnSync(
+      resolve('node_modules/.bin/biome'),
+      [
+        'lint',
+        '--reporter=json',
+        '--max-diagnostics=none',
+        ...(pluginsOnly ? ['--only=plugin'] : []),
+        file
+      ],
+      { cwd, encoding: 'utf8' }
+    )
+    if (!(result.stdout && [0, 1].includes(result.status))) {
+      throw new Error(result.stderr + result.stdout)
+    }
+    const { diagnostics: items, summary } = JSON.parse(result.stdout)
+    const failure = items.find(
+      ({ category }) => category !== 'plugin' && !category?.startsWith('lint/')
+    )
+    if (
+      failure ||
+      summary.skipped ||
+      summary.diagnosticsNotPrinted ||
+      !summary.unchanged ||
+      result.status !== Number(summary.errors > 0)
+    ) {
+      throw new Error(JSON.stringify({ failure, summary }))
+    }
+    return items
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+}
+function packedFile(name) {
+  return join(install, 'node_modules/biome-guardrails', name)
+}
+module.exports = { diagnostics, packedFile }

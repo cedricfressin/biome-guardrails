@@ -1,11 +1,9 @@
 package.json
 presets/backend.json
 presets/components.json
-presets/core.json
 presets/frontend.json
+presets/guardrails.json
 presets/organization.json
-presets/react-native.json
-presets/react.json
 presets/routes.json
 plugins/backend.ts
 plugins/cloudflare.ts
@@ -17,3 +15,4 @@ plugins/organization.ts
 plugins/routes.ts
 plugins/web.ts
 bin/files.mjs
+.github/workflows/publish.yml

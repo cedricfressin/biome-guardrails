@@ -2,28 +2,30 @@
 
 This port targets [Factory AI e713ca4](https://github.com/Factory-AI/eslint-plugin/tree/e713ca4f0376c4389a80a8dff23da368a487e8f5) and [Cloudflare 3a533e6](https://github.com/cloudflare/oxlint-config/blob/3a533e662d9a71a839b90f5ad0ab26fccebf1e9a/index.js). The tested baseline is Ultracite 8.3.2 and Biome 2.6.11.
 
+The default preset combines core and React checks in one entry. HTML typography checks match lowercase HTML elements. Native components such as `Text` and `View` keep their normal styling. Hook checks also run in plain TypeScript modules.
+
 ## Factory AI
 
 | Original rule                      | Preset or command                 | Behavior and differences                                                                                                                |
 | ---------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| no-exported-function-expressions   | core                              | Direct named variable and default expression exports.                                                                                   |
-| structured-logging                 | core                              | Dynamic templates and additions in logError, logException, logInfo, logWarn and single-argument Error constructors. No source rewrites. |
-| no-log-exception-with-throw        | core                              | Direct throw in the nearest block, including member logging calls. Nested control flow may differ.                                      |
-| no-unstable-mock-module            | core                              | Also rejects jest.doMock from the recommended preset.                                                                                   |
-| jest-mock-require-actual           | core                              | Checks the mock factory and redundant single spreads. No mock rewrites.                                                                 |
+| no-exported-function-expressions   | default                           | Direct named variable and default expression exports.                                                                                   |
+| structured-logging                 | default                           | Dynamic templates and additions in logError, logException, logInfo, logWarn and single-argument Error constructors. No source rewrites. |
+| no-log-exception-with-throw        | default                           | Direct throw in the nearest block, including member logging calls. Nested control flow may differ.                                      |
+| no-unstable-mock-module            | default                           | Also rejects jest.doMock from the recommended preset.                                                                                   |
+| jest-mock-require-actual           | default                           | Checks the mock factory and redundant single spreads. No mock rewrites.                                                                 |
 | jest-mock-absolute-paths           | backend                           | Checks relative strings, templates and require.resolve in tests.                                                                        |
 | no-exported-string-union-types     | organization                      | Directly exported all-string unions.                                                                                                    |
 | enum-file-organization             | organization                      | Exported enums belong in enums.ts. Imports are forbidden there.                                                                         |
 | types-file-organization            | organization                      | Top-level types and interfaces, with schema.ts exempt.                                                                                  |
 | constants-file-organization        | organization                      | Exported const values, excluding functions, calls, construction and tagged templates.                                                   |
 | errors-file-organization           | organization                      | Exported classes with Error in the base name.                                                                                           |
-| test-file-location                 | organization                      | Sibling test files and test calls, including chained test helpers.                                                                      |
+| test-file-location                 | organization                      | Checks placement and test calls in existing .test.ts and .test.tsx files.                                                               |
 | test-utils-organization            | organization                      | Mock helper placement and naming.                                                                                                       |
-| require-test-files                 | biome-guardrails-files            | Backend TS sibling tests with the original definition, config and hook exceptions.                                                      |
+| require-test-files                 | biome-guardrails-files            | Backend TS sibling tests, excluding definition and config files, shared modules and basenames starting with use.                        |
 | require-tsx-test-stories-files     | biome-guardrails-files --frontend | TS and TSX sibling tests plus TSX stories, with framework and definition exemptions.                                                    |
-| no-dynamic-styled-components       | react, react-native               | Default and namespace styled-components tags inside functions.                                                                          |
-| no-use-effect-in-hooks             | react, react-native               | Effect-suffixed calls under use-prefixed declarations, including React namespace calls.                                                 |
-| no-plain-html-text-elements        | react                             | Direct text and common expression children. Test and story files are exempt.                                                            |
+| no-dynamic-styled-components       | default                           | Default and namespace styled-components tags inside functions.                                                                          |
+| no-use-effect-in-hooks             | default                           | Effect-suffixed calls under declarations named use followed by an uppercase letter or digit, including React namespace calls.           |
+| no-plain-html-text-elements        | default                           | Direct text and common expression children. Test and story files are exempt.                                                            |
 | filename-match-export              | frontend                          | Single exported functions or components, including named suffixes. Skips index and utility modules.                                     |
 | restrict-tsx-components            | components                        | Uppercase exported functions and default identifiers. No custom allowlist.                                                              |
 | require-route-middleware           | routes                            | Named HTTP handlers, factories and exports.METHOD assignments. Checks the first statement.                                              |
@@ -53,10 +55,10 @@ The organization plugin groups the four module rules under `fileOrganization`. I
 
 The [plugin semantic model](https://biomejs.dev/reference/javascript-plugins/) resolves local bindings. The custom checks cannot reproduce TypeScript inference across modules, overloads, generics or control-flow narrowing. A method named catch can belong to a non-Promise. Biome's native type-aware rules also have their own inference and diagnostics. Keep `tsc --noEmit` or the project's existing typecheck in CI.
 
-Cloudflare's TypeScript test exceptions cover test, spec, integration, e2e and **tests**. JavaScript skips the five unsafe value checks. Factory also allows console and explicit any in .test files and test-utils. Config files, mocks, stories and framework routes have default-export exceptions.
+Cloudflare's TypeScript test exceptions cover test, spec, integration, e2e and `__tests__`. JavaScript skips the five unsafe value checks. Factory also allows console and explicit any in .test files and test-utils. Default exports are allowed in `*.config.*`, `mocks/`, `*.stories.*`, and JSX or TSX files named `App` or under `app/` and `pages/`. The directory exceptions apply to all matching files, including helpers.
 
 ## Inherited presets
 
-Ultracite supplies the baseline for imports, correctness, React and accessibility. The [core overlay](../presets/core.json) adds selected rules from @nkzw/oxlint-config 4.2.1, including promise safety, array operations and comparison checks. Custom checks cover chained assertions, broad Record types, explicit unknown contracts, local widening, Reflect.get/apply, conditional empty spreads and adjacent map/filter calls on identifiable arrays. Biome checks accumulator spread.
+Ultracite supplies the baseline for imports, correctness, React and accessibility. The [default preset](../presets/guardrails.json) adds selected rules from @nkzw/oxlint-config 4.2.1, including promise safety, array operations and comparison checks. Custom checks cover chained assertions, broad Record types, explicit unknown contracts, local widening, Reflect.get/apply, conditional empty spreads and adjacent map/filter calls on identifiable arrays. Biome checks accumulator spread.
 
 This is a selective port of inherited settings. It does not load Airbnb, Jest, the React ESLint compiler plugin, Oxlint's compiler diagnostics or the entire nkzw, Unicorn and Vitest suites. Import resolution, plugin options, autofixes and diagnostic counts can differ. The presets preserve Ultracite formatting.

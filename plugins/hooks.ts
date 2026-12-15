@@ -8,6 +8,7 @@ import {
 const TAG_SEPARATOR = /[.(]/u
 const TEST_OR_STORY = /\.(?:test|spec|stories)\./u
 const EFFECT = /^(?:React\.)?\w*effect$/iu
+const HOOK_NAME = /^use[A-Z0-9]/u
 const TEST_FILE = /\.(?:test|spec)\./u
 
 const HOOKS = nodeKinds(
@@ -33,7 +34,7 @@ export const noUseEffectInHooks = defineRule({
       node
         .ancestors()
         .some(
-          (parent) => HOOKS.has(parent) && parent.id?.text.startsWith('use')
+          (parent) => HOOKS.has(parent) && HOOK_NAME.test(parent.id?.text ?? '')
         )
     ) {
       registerDiagnostic(

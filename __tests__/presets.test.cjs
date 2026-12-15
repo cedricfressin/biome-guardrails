@@ -1,420 +1,201 @@
 'use strict'
 const { test, expect } = require('@jest/globals')
-const { spawnSync } = require('node:child_process')
-const {
-  mkdtempSync,
-  mkdirSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync
-} = require('node:fs')
-const { join, resolve, dirname } = require('node:path')
-
-function lint(file, code, presets = ['core'], frameworks = []) {
-  const cwd = mkdtempSync(resolve('.sandbox-'))
-  try {
-    writeFileSync(join(cwd, '.gitignore'), 'node_modules/\n')
-    mkdirSync(join(cwd, 'node_modules/@cedricfressin'), { recursive: true })
-    symlinkSync(
-      resolve('.'),
-      join(cwd, 'node_modules/@cedricfressin/biome-guardrails'),
-      'junction'
-    )
-    writeFileSync(
-      join(cwd, 'biome.json'),
-      JSON.stringify({
-        extends: [
-          ...['core', ...frameworks].map((name) => `ultracite/biome/${name}`),
-          ...presets.map((name) => `@cedricfressin/biome-guardrails/${name}`)
-        ]
-      })
-    )
-    mkdirSync(dirname(join(cwd, file)), { recursive: true })
-    writeFileSync(join(cwd, file), code)
-    const result = spawnSync(
-      resolve('node_modules/.bin/biome'),
-      ['lint', '--reporter=json', '--max-diagnostics=none', file],
-      { cwd, encoding: 'utf8' }
-    )
-    if (!result.stdout || result.status > 1) {
-      throw new Error(result.stderr + result.stdout)
-    }
-    const { diagnostics, summary } = JSON.parse(result.stdout)
-    const failure = diagnostics.find(
-      ({ category }) => category !== 'plugin' && !category?.startsWith('lint/')
-    )
-    if (failure || summary.skipped > 0 || result.signal) {
-      throw new Error(JSON.stringify({ failure, summary }))
-    }
-    return diagnostics
-      .map(({ category, message }) => `${category} ${message}`)
-      .join('\n')
-  } finally {
-    rmSync(cwd, { recursive: true, force: true })
-  }
-}
-
-test('should enforce Cloudflare checks when layered over core', () => {
-  const output = lint(
-    'src/app.ts',
-    'console.log(value == null); new Promise(resolve => resolve(1));'
-  )
-  expect(output).toContain('noConsole')
-  expect(output).toContain('noDoubleEquals')
-  expect(output).toContain('noPromiseExecutorReturn')
-})
-
-test('should require function declarations when exporting callbacks', () => {
-  expect(lint('math.ts', 'export const sum = () => 1')).toContain(
-    'function declaration'
-  )
-  expect(lint('math.ts', 'export function sum() {return 1}')).not.toContain(
-    'function declaration'
-  )
-})
+const { diagnostics } = require('../test-support/consumer.cjs')
 
 test.each([
-  ['app.ts', 'logInfo("User " + id)', 'structured metadata'],
+  ['main.ts', 'export default () => 1', 'function declaration'],
+  ['main.ts', 'if(ok){logException(e);throw e}', 'duplicate reporting'],
   [
-    'app.ts',
-    'if (failed) {logException(error);throw error}',
-    'duplicate reporting'
+    'main.ts',
+    'try{read()}catch(error){logger.logError(error)}',
+    'Use logException'
   ],
+  ['main.ts', 'label: for (;;) break label', 'statement label'],
   [
-    'app.ts',
-    'try { run() } catch(error) { logger.logError(error) }',
-    'logException'
-  ],
-  ['app.ts', 'for (const key in source) { consume(key) }', 'Object.keys'],
-  ['x.test.ts', "jest.mock('fs')", 'requireActual'],
-  [
-    'x.spec.ts',
+    'a.spec.ts',
     "jest.mock('fs', () => ({...jest.requireActual('fs')}))",
     'redundant mock'
   ],
-  ['app.ts', "jest.unstable_mockModule('fs', fn)", 'jest.mock'],
-  ['app.ts', "jest.doMock('fs', fn)", 'jest.mock'],
-  ['app.ts', 'export const x = 1 as unknown as string', 'chained assertions'],
-  ['app.ts', 'task.catch((e: any) => warn(e))', 'unknown'],
-  ['src/app.ts', 'export function read(x: any){return x!}', 'noExplicitAny']
-])('should report violations when %s contains %s', (file, code, message) => {
-  expect(lint(file, code)).toContain(message)
-})
-
-test.each([
+  ['app.ts', "jest.doMock('fs', fn)", 'Use jest.mock'],
+  ['app.ts', 'task.then(ok, e=>warn(e))', 'rejection reason as unknown'],
+  ['app.ts', 'Reflect.apply(fn,obj,args)', 'typed property access'],
+  ['app.ts', 'function read(): Promise<unknown> {return input}', 'domain type'],
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture must preserve the interpolation for Biome.
+  ['app.ts', 'logInfo(`Hi ${user}`)', 'structured metadata'],
   [
-    'x.test.ts',
-    "jest.mock('fs', () => ({...jest.requireActual('fs'), read: fn}))",
-    'requireActual'
-  ],
-  ['app.ts', 'if (ok) {logException(e)} else {throw e}', 'duplicate reporting'],
-  ['app.ts', 'logInfo("User", {id})', 'structured metadata'],
-  [
-    '__tests__/x.ts',
-    'export function read(x: any){return x!}',
-    'noExplicitAny'
+    'src/a.ts',
+    'export interface Item {}',
+    'Move this export to types.ts',
+    'organization'
   ],
   [
-    'x.spec.mts',
-    'export function read(x?: string){return x!}',
-    'noNonNullAssertion'
+    'src/a.ts',
+    'export enum Mode {On}',
+    'Move this export to enums.ts',
+    'organization'
   ],
-  ['cli.config.ts', 'export default {}', 'noDefaultExport']
-])('should allow exceptions when %s contains %s', (file, code, message) => {
-  expect(lint(file, code)).not.toContain(message)
-})
-
-test.each([
-  ['src/a.ts', "export type Kind = 'a' | 'b'", 'string union'],
-  ['src/a.ts', 'export interface Item {}', 'types.ts'],
-  ['src/a.ts', 'export enum Mode {On}', 'enums.ts'],
-  ['src/a.ts', 'export const LIMIT = 1', 'constants.ts'],
-  ['src/a.ts', 'export class ApiError extends Error {}', 'errors.ts'],
-  ['src/constants.ts', 'import {x} from "./db"', 'Invalid import'],
-  ['src/enums.ts', 'import {x} from "lib"', 'Invalid import'],
-  ['src/types.ts', 'export function read() {}', 'Only'],
-  ['src/errors.ts', 'export class Example {}', 'Only'],
-  ['src/__tests__/a.test.ts', 'test("a",fn)', 'colocate'],
-  ['src/a.test.ts', 'export {}', 'test block'],
-  ['src/a.ts', 'function mockUser() {}', 'test-utils'],
-  ['src/a.ts', 'export const x = () => 0', 'function declaration']
-])('should enforce organization when %s contains %s', (file, code, message) => {
-  expect(lint(file, code, ['core', 'organization'])).toContain(message)
-})
-
-test.each([
-  ['src/enums.ts', 'export enum Mode {On = "on"}', 'noEnum'],
-  ['src/schema.ts', 'export type Payload = {id:string}', 'types.ts'],
-  ['src/types.ts', "export type Kind = 'a' | 42", 'string union'],
-  ['src/a.ts', 'export const db = connect()', 'constants.ts'],
-  ['src/route.ts', 'export const runtime = "edge"', 'constants.ts']
+  [
+    'src/a.ts',
+    'export class ApiError extends Error {}',
+    'Move this export to errors.ts',
+    'organization'
+  ],
+  [
+    'src/constants.ts',
+    'import {x} from "./db"',
+    'Invalid import for constants.ts',
+    'organization'
+  ],
+  [
+    'src/enums.ts',
+    'import {x} from "lib"',
+    'Invalid import for enums.ts',
+    'organization'
+  ],
+  [
+    'src/types.ts',
+    'export function read() {}',
+    'Only declarations belonging to types.ts',
+    'organization'
+  ],
+  [
+    'src/errors.ts',
+    'export class Example {}',
+    'Only declarations belonging to errors.ts',
+    'organization'
+  ],
+  ['src/__tests__/a.test.ts', 'test("a",fn)', 'colocate', 'organization'],
+  [
+    'app/api/route.ts',
+    'export const POST=()=>read()',
+    'Call handle*Middleware',
+    'routes'
+  ],
+  ['Card.tsx', 'const card=<Button as="a"/>', 'router link', 'frontend'],
+  [
+    'Card.tsx',
+    'const card=<Card className="active"/>',
+    'instead of className',
+    'frontend'
+  ],
+  ['Card.tsx', 'type E=React.MouseEvent', 'event type directly', 'frontend'],
+  ['Card.tsx', 'fetch(url)', 'API client', 'frontend'],
+  ['Card.tsx', 'useLayoutEffect(fn)', 'dedicated hook', 'frontend'],
+  [
+    'a.test.ts',
+    'jest.unmock(require.resolve("fs"))',
+    'absolute module path',
+    'backend'
+  ]
 ])(
-  'should preserve organizational exceptions when %s contains %s',
-  (file, code, message) => {
-    expect(lint(file, code, ['core', 'organization'])).not.toContain(message)
+  'should explain the violation when %s contains %s',
+  (file, code, message, ...extras) => {
+    const items = diagnostics(file, code, {
+      pluginsOnly: true,
+      extras
+    })
+    expect(items).toContainEqual(
+      expect.objectContaining({
+        category: 'plugin',
+        severity: 'error',
+        message: expect.stringContaining(message)
+      })
+    )
   }
 )
 
-test.each([['react'], ['react-native'], ['react', 'react-native']])(
-  'should keep core and run hooks once when loading %s',
-  (...platforms) => {
-    const output = lint(
-      'src/use-clock.ts',
-      'export const useClock = () => {useMountEffect(tick)}',
-      ['core', ...platforms],
-      platforms
-    )
-    expect(output).toContain('function declaration')
-    expect(output.match(/inside a custom hook/gu)).toHaveLength(1)
+test.each([
+  ['app.ts', 'function foo(x:any){function f(x:()=>void){x()}}'],
+  ['app.test.ts', 'function f(x:any){const name:string=x}'],
+  ['app.spec.ts', 'function g(x:string){}function f(x:any){g(x)}'],
+  [
+    'app.integration.ts',
+    'class A{f(){return this}}const a=new A(); const m=a.f'
+  ],
+  ['app.js', 'task.catch(e=>warn(e))'],
+  ['app.ts', 'class A{f(){return this}}const a=new A();a.f()'],
+  ['src/schema.ts', 'export type Payload={id:string}', 'organization'],
+  ['src/route.ts', 'export const runtime="edge"', 'organization'],
+  ['src/enums.ts', 'export enum Mode {On="on"}', 'organization'],
+  ['src/test-utils/mocks.ts', 'function mockUser(){}', 'organization'],
+  [
+    'src/types.ts',
+    'import type {X} from "./other"; export type T=X',
+    'organization'
+  ],
+  ['src/errors.ts', 'export class ApiError extends Error {}', 'organization'],
+  ['src/constants.ts', 'export const LIMIT=1', 'organization'],
+  ['Card.test.tsx', 'const view=<p>Hi</p>'],
+  ['Card.stories.tsx', 'const view=<p>Hi</p>'],
+  ['Card.tsx', 'const view=<div><Text>Hi</Text></div>'],
+  ['Card.tsx', 'const view=<a target="_blank" href="/">Hi</a>', 'frontend'],
+  ['Card.view.tsx', 'export function CardView(){return <Text/>}', 'components'],
+  [
+    'app/api/route.ts',
+    'export async function GET(){const x = await handleAuthMiddleware();return x}',
+    'routes'
+  ],
+  ['app/api/route.ts', 'export const POST=createHandler()', 'routes'],
+  [
+    'app/api/v0/schemas/user.ts',
+    'const User=z.object({}).extend({}).strict()',
+    'routes'
+  ],
+  ['app/api/v1/schemas/user.ts', 'const User=z.object({})', 'routes']
+])(
+  'should allow the exception when %s contains %s',
+  (file, code, ...extras) => {
+    expect(diagnostics(file, code, { pluginsOnly: true, extras })).toEqual([])
   }
 )
+
 test.each([
+  ['src/app/(tabs)/_layout.tsx'],
+  ['app/index.tsx'],
+  ['src/app/users/page.tsx'],
+  ['src/pages/home.tsx'],
+  ['App.tsx'],
+  ['cli.config.ts'],
+  ['src/mocks/a.ts'],
+  ['Card.stories.tsx']
+])('should allow the default export when loading %s', (file) => {
+  const items = diagnostics(file, 'export default function Home(){return null}')
+  expect(items.map((item) => item.category)).not.toContain(
+    'lint/style/noDefaultExport'
+  )
+})
+test.each([
+  ['__tests__/x.ts', 'let v:any', 'suspicious/noExplicitAny'],
+  ['x.spec.mts', 'read(x!)', 'style/noNonNullAssertion'],
+  ['x.integration.ts', 'throw "bad"', 'style/useThrowOnlyError'],
   [
-    'react',
-    'Card.tsx',
-    'export function Card(){return <p>Hi</p>}',
-    'typography'
+    'x.e2e.ts',
+    'declare const x:any;read(x.id)',
+    'nursery/noUnsafeMemberAccess'
   ],
+  ['x.test.js', 'console.log(1)', 'suspicious/noConsole'],
+  ['test-utils/f.ts', 'let x:any', 'suspicious/noExplicitAny'],
+  ['src/index.ts', 'export {f} from "./mod"', 'performance/noBarrelFile'],
+  ['src/enums.ts', 'export enum Mode {On="on"}', 'style/noEnum'],
   [
-    'react',
-    'Card.tsx',
-    'import css from "styled-components"; function Card(){const X=css.div`color:red;`;return <X/>}',
-    'module scope'
-  ],
-  [
-    'react-native',
+    'src/main.js',
+    'function f(s){return JSON.parse(s)}',
+    'nursery/noUnsafeReturn'
+  ]
+])('should apply overrides when %s contains %s', (file, code, rule) => {
+  const items = diagnostics(file, code, {
+    extras: ['organization'],
+    frameworks: ['react', 'react-native']
+  })
+  expect(items.map((item) => item.category)).not.toContain(`lint/${rule}`)
+})
+test('should keep native text checks when layering the package on Ultracite', () => {
+  const items = diagnostics(
     'Card.tsx',
     'export function Card(){return <View>Hello</View>}',
-    'noReactNativeRawText'
-  ],
-  [
-    'frontend',
-    'Card.tsx',
-    'function Card(){React.useMemo(fn,[])}',
-    'React Compiler'
-  ],
-  [
-    'frontend',
-    'Card.tsx',
-    'export function Badge(){return <a href="/">Hi</a>}',
-    'Badge.tsx'
-  ],
-  [
-    'frontend',
-    'Card.tsx',
-    'export function Card(){return <a href="/">Hi</a>}',
-    'router'
-  ],
-  ['frontend', 'Card.tsx', 'const card = <Card style={theme}/>', 'style'],
-  [
-    'components',
-    'Card.tsx',
-    'export function Card(){return <Text/>}',
-    '.view.tsx'
-  ]
-])('should apply %s when %s contains %s', (preset, file, code, message) => {
-  expect(
-    lint(
-      file,
-      code,
-      ['core', preset],
-      [preset === 'react-native' ? preset : 'react']
-    )
-  ).toContain(message)
-})
-test.each([
-  [
-    'react-native',
-    'Card.tsx',
-    'export function Card(){return <p>Hi</p>}',
-    'typography'
-  ],
-  ['react', 'Card.test.tsx', 'const view = <p>Hi</p>', 'typography'],
-  [
-    'react',
-    'Card.tsx',
-    'const view = <div><Text>Hi</Text></div>',
-    'typography'
-  ],
-  [
-    'frontend',
-    'Card.tsx',
-    'const view = <a target="_blank" href="/">Hi</a>',
-    'router'
-  ],
-  [
-    'components',
-    'Card.view.tsx',
-    'export function CardView(){return <Text/>}',
-    '.view.tsx'
-  ]
-])(
-  'should skip %s restrictions when %s contains %s',
-  (preset, file, code, message) => {
-    expect(
-      lint(
-        file,
-        code,
-        ['core', preset],
-        [preset === 'react-native' ? preset : 'react']
-      )
-    ).not.toContain(message)
-  }
-)
-
-test.each([
-  ['backend', 'client.test.ts', "jest.mock('./client')", 'absolute'],
-  ['backend', 'client.ts', "import { x } from './lib'", 'absolute'],
-  ['backend', 'client.ts', "throw new Error('failed')", 'MetaError'],
-  [
-    'routes',
-    'app/api/route.ts',
-    'export function GET(){return read()}',
-    'handle*Middleware'
-  ],
-  [
-    'routes',
-    'app/api/v0/route.ts',
-    'api.handler(() => run())',
-    'handleV0RouteMiddleware'
-  ],
-  [
-    'routes',
-    'app/api/v0/schemas/user.ts',
-    'const User = z.object({})',
-    '.strict()'
-  ]
-])(
-  'should enforce %s rules when %s contains %s',
-  (preset, file, code, message) => {
-    expect(lint(file, code, ['core', preset])).toContain(message)
-  }
-)
-test.each([
-  [
-    'app/api/route.ts',
-    'export async function GET(){const x = await handleAuthMiddleware();return x}'
-  ],
-  ['app/api/route.ts', 'export const POST = createHandler()'],
-  ['app/api/v0/route.ts', 'api.handler(() => handleV0RouteMiddleware())'],
-  [
-    'app/api/v0/schemas/user.ts',
-    'const User = z.object({}).extend({}).strict()'
-  ],
-  ['app/api/v1/schemas/user.ts', 'const User = z.object({})']
-])('should accept routes when %s contains %s', (file, code) => {
-  expect(lint(file, code, ['routes'])).not.toContain('plugin ')
-})
-
-test.each([
-  ['react-native', 'src/app/(tabs)/_layout.tsx'],
-  ['react-native', 'app/index.tsx'],
-  ['react', 'src/app/users/page.tsx'],
-  ['react', 'src/pages/home.tsx']
-])(
-  'should allow framework default exports when using %s in %s',
-  (preset, file) => {
-    expect(
-      lint(
-        file,
-        'export default function Home(){return null}',
-        ['core', preset],
-        [preset]
-      )
-    ).not.toContain('noDefaultExport')
-  }
-)
-test.each([
-  ['const foo = Reflect.get(x, key)', 'typed property'],
-  ['function read(): Promise<unknown> {return input}', 'domain type'],
-  ['type Hidden = unknown', 'hides unknown'],
-  ['const x = {...(ok ? {foo:1} : {})}', 'spread null'],
-  ['const x = [1,2].filter(fn).map(parse)', 'array passes'],
-  ['function call(handler: any) {handler()}', 'unsafe call'],
-  [
-    'function read(x: any){const name: string = x;return name}',
-    'unsafe assignment'
-  ],
-  [
-    'function target(x:string){} function send(x: any){target(x)}',
-    'unsafe argument'
-  ],
-  [
-    'class A {run(){return this}} const a = new A(); const method = a.run',
-    'unbound method'
-  ]
-])('should reject unsafe patterns when linting %s', (code, message) => {
-  expect(lint('app.ts', code)).toContain(message)
-})
-
-test.each([
-  ['app.ts', 'const x = value! == other', 'confusing non-null'],
-  ['app.ts', 'type Data = Record<string, unknown>', 'dictionary'],
-  ['app.ts', 'const tmp: unknown = 42; const n = tmp as number', 'widening'],
-  ['app.ts', 'async function save() {} save()', 'noFloatingPromises'],
-  ['app.ts', 'const a = eval("x")', 'noGlobalEval'],
-  [
-    'app.ts',
-    'import { type User, read } from "./db"; export function f():User{return read()}',
-    'useImportType'
-  ],
-  ['app.ts', 'const data = 1; export default data', 'noDefaultExport'],
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture must preserve the interpolation for Biome.
-  ['app.ts', 'logInfo(`Hi ${user}`)', 'structured metadata']
-])(
-  'should catch boundary violations when %s contains %s',
-  (file, code, message) => {
-    expect(lint(file, code)).toContain(message)
-  }
-)
-
-test.each([
-  [
-    'app.ts',
-    'function read(x: any){const name: unknown = x;return name}',
-    'unsafe assignment'
-  ],
-  [
-    'app.test.ts',
-    'function read(x: any){const name: string = x;return name}',
-    'unsafe assignment'
-  ],
-  ['app.js', 'task.catch(e=>warn(e))', 'rejection reason'],
-  ['app.ts', 'task.catch((e:unknown)=>warn(e))', 'rejection reason'],
-  ['app.ts', 'const Reflect = other; Reflect.get(x,key)', 'typed property'],
-  [
-    'app.ts',
-    'class A {run(){return this}} const a=new A();a.run()',
-    'unbound method'
-  ],
-  ['app.ts', 'const fn = (x:string)=> x; fn("foo")', 'unsafe call'],
-  ['app.ts', 'function foo(x: any){function f(x:()=>void){x()}}', 'unsafe call']
-])(
-  'should avoid false positives when %s contains %s',
-  (file, code, message) => {
-    expect(lint(file, code)).not.toContain(message)
-  }
-)
-
-test('should preserve test exceptions when all platform presets are active', () => {
-  const output = lint(
-    'src/clock.test.ts',
-    'test("clock", () => {const a: any = f();console.log(a!)})',
-    ['core', 'organization', 'react', 'react-native'],
-    ['react', 'react-native']
+    { frameworks: ['react-native'] }
   )
-  expect(output).not.toContain('noConsole')
-  expect(output).not.toContain('noExplicitAny')
-  expect(output).not.toContain('noNonNullAssertion')
-  expect(output).not.toContain('test block')
-})
-test('should accept a clean module when using all common plugins', () => {
-  expect(
-    lint(
-      'src/add.ts',
-      'export function add(a: number, b: number) { return a + b }',
-      ['core', 'react', 'react-native', 'organization'],
-      ['react', 'react-native']
-    )
-  ).toBe('')
+  expect(items.map((item) => item.category)).toContain(
+    'lint/correctness/noReactNativeRawText'
+  )
 })

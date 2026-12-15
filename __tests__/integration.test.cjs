@@ -1,0 +1,79 @@
+'use strict'
+const { test, expect } = require('@jest/globals')
+const { diagnostics } = require('../test-support/consumer.cjs')
+
+test.each(
+  [[], ['react'], ['react-native'], ['react', 'react-native']].map(
+    (frameworks) => ({ frameworks })
+  )
+)(
+  'should load the same package once when Ultracite includes $frameworks',
+  ({ frameworks }) => {
+    const options = { frameworks }
+    const result = diagnostics(
+      'use-clock.ts',
+      'export const useClock = () => {useMountEffect(tick)}',
+      options
+    )
+    expect(
+      result
+        .filter((item) => item.category === 'plugin')
+        .map((item) => item.message)
+    ).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('function declaration'),
+        expect.stringContaining('inside a custom hook')
+      ])
+    )
+    expect(result.filter((item) => item.category === 'plugin')).toHaveLength(2)
+    expect(
+      diagnostics(
+        'add.ts',
+        'export function add(a:number,b:number){return a+b}',
+        options
+      )
+    ).toEqual([])
+  }
+)
+
+const { readFileSync, existsSync } = require('node:fs')
+const { packedFile } = require('../test-support/consumer.cjs')
+const { join, dirname } = require('node:path')
+const README_CONFIG = /```jsonc\n(?<json>[^\x60]+)```/u
+const LOCAL_LINK = /\]\((?<path>(?!https?:)[^)]+)\)/gu
+test('should load the documented example from the npm archive', () => {
+  const readme = readFileSync(packedFile('README.md'), 'utf8')
+  const config = JSON.parse(README_CONFIG.exec(readme).groups.json)
+  expect(config.extends.at(-1)).toBe('biome-guardrails')
+  const result = diagnostics(
+    'math.ts',
+    'export const sum = (a:number,b:number) => a+b',
+    { config }
+  )
+  expect(result).toContainEqual(
+    expect.objectContaining({
+      category: 'plugin',
+      message: expect.stringContaining('function declaration')
+    })
+  )
+})
+test('should resolve documentation and entry points when installed from npm', () => {
+  const manifest = JSON.parse(readFileSync(packedFile('package.json'), 'utf8'))
+  expect(manifest.name).toBe('biome-guardrails')
+  expect(manifest.author).toContain('hello@cedricfressin.com')
+  for (const entry of [
+    ...Object.values(manifest.exports),
+    ...Object.values(manifest.bin)
+  ]) {
+    expect(existsSync(packedFile(entry))).toBe(true)
+  }
+  for (const file of ['README.md', 'docs/coverage.md']) {
+    const text = readFileSync(packedFile(file), 'utf8')
+    expect(text).not.toContain('@cedricfressin/biome-guardrails')
+    for (const match of text.matchAll(LOCAL_LINK)) {
+      expect(
+        existsSync(packedFile(join(dirname(file), match.groups.path)))
+      ).toBe(true)
+    }
+  }
+})

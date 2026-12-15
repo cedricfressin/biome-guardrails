@@ -1,5 +1,6 @@
 'use strict'
 const { test, expect } = require('@jest/globals')
+const { packedFile } = require('../test-support/consumer.cjs')
 const { spawnSync } = require('node:child_process')
 const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = require('node:fs')
 const { join, resolve, dirname } = require('node:path')
@@ -11,7 +12,7 @@ function check(files, ...args) {
       mkdirSync(dirname(join(cwd, file)), { recursive: true })
       writeFileSync(join(cwd, file), '')
     }
-    return spawnSync(process.execPath, [resolve('bin/files.mjs'), ...args], {
+    return spawnSync(process.execPath, [packedFile('bin/files.mjs'), ...args], {
       cwd,
       encoding: 'utf8'
     })
@@ -24,7 +25,7 @@ test('should require sibling tests when checking TypeScript sources', () => {
     'src/sum.ts',
     'types.ts',
     'useAuth.ts',
-    'node_modules/a/index.ts',
+    'node_modules/a/skip.ts',
     'src/Card.tsx'
   ])
   expect(result.stderr.trim()).toBe('src/sum.ts requires src/sum.test.ts')
@@ -32,6 +33,7 @@ test('should require sibling tests when checking TypeScript sources', () => {
 })
 test('should require stories and tests when checking frontend sources', () => {
   const result = check(['Card.tsx', 'useClock.ts', 'layout.tsx'], '--frontend')
+  expect(result.status).toBe(1)
   expect(result.stderr).toContain('Card.test.tsx')
   expect(result.stderr).toContain('Card.stories.tsx')
   expect(result.stderr).toContain('useClock.test.ts')

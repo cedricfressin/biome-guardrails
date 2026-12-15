@@ -1,20 +1,20 @@
 # Biome Guardrails
 
-Layer Factory AI and Cloudflare conventions over Ultracite. Run everything through Biome except the optional check for missing test and story files. No ESLint or Oxlint runtime is required.
+Add [Factory AI](https://github.com/Factory-AI/eslint-plugin) and [Cloudflare](https://github.com/cloudflare/oxlint-config) lint rules to [Ultracite](https://www.ultracite.ai) with one Biome preset. It checks imports, async code, TypeScript boundaries, logging, Jest mocks and React patterns. The package has no runtime dependencies.
 
 ## Install
 
-Use Git credentials with read access to this repository. The username in the URL tells Bun to clone through Git. Replace it with your GitHub login if needed. Keep tokens out of the URL. In a project with an existing `.gitignore`, run:
+Install from GitHub with Bun. Keep the existing `.gitignore` at your project root because Ultracite enables Git integration.
 
 ```sh
-bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 'git+https://cedricfressin@github.com/cedricfressin/biome-guardrails.git#v0.1.0'
+bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 cedricfressin/biome-guardrails#v0.2.0
 ```
 
-[Biome's JavaScript plugin API](https://biomejs.dev/guides/plugins/) is in developer preview. Keep the exact Biome version until the suite passes against a new runtime. The host supplies the plugin API.
+Once version 0.2.0 is on npm, you can replace the GitHub reference with `biome-guardrails@0.2.0`. Keep Biome pinned. Its [JavaScript plugin API](https://biomejs.dev/guides/plugins/) is in developer preview and can change between patches.
 
 ## Configure
 
-Keep Ultracite first in `biome.jsonc`. This example enables both web and native checks in a universal project.
+Append `biome-guardrails` once, after your existing Ultracite entries in `biome.jsonc`. This example covers a universal app.
 
 ```jsonc
 {
@@ -22,53 +22,58 @@ Keep Ultracite first in `biome.jsonc`. This example enables both web and native 
     "ultracite/biome/core",
     "ultracite/biome/react",
     "ultracite/biome/react-native",
-    "@cedricfressin/biome-guardrails/core",
-    "@cedricfressin/biome-guardrails/react",
-    "@cedricfressin/biome-guardrails/react-native"
+    "biome-guardrails"
   ]
 }
 ```
 
-For React web, remove both `/react-native` entries. For native-only checks, remove both `/react` entries. For plain JavaScript or TypeScript, keep the two `/core` entries. Existing formatter settings stay in your project.
+Keep only the Ultracite entries your project uses. The same Guardrails entry works with core alone, React, React Native or both. The preset leaves formatting to Ultracite and your project.
 
 ```sh
 bunx biome inspect plugins
 bunx biome check .
 ```
 
-For example, `export const sum = (a: number, b: number) => a + b` reports a plugin error. Use `export function sum(a: number, b: number) { return a + b }`.
+For example, the preset flags `export const sum = (a: number, b: number) => a + b`. The following declaration passes.
 
-## Presets
+```ts
+export function sum(a: number, b: number) {
+  return a + b
+}
+```
 
-Append any optional preset using the same `@cedricfressin/biome-guardrails/` prefix. Each entry adds rules to the preceding presets.
+**Upgrading from 0.1.0** — Remove the old scoped package and its core, React and React Native entries. Replace them with the single entry above. Update optional paths to the unscoped names below.
 
-| Suffix         | Behavior                                                                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`         | Cloudflare safety rules, named exports, declaration style, logging and Jest checks.                                                                           |
-| `react`        | Effect and styled-component checks, web typography, React Compiler and Next.js default export exceptions.                                                     |
-| `react-native` | Shared hooks and styled-component checks, React Compiler and Expo Router default export exceptions. Supports native styling.                                  |
-| `organization` | Factory module layout, string unions, enums, test utilities and sibling tests. Allows enums in `enums.ts`. Conflicts with a dedicated `__tests__` convention. |
-| `backend`      | Absolute module paths, absolute Jest mocks and `MetaError` on direct throws. Requires your own error class.                                                   |
-| `routes`       | Factory HTTP middleware and strict v0 schemas. Enable for projects using those conventions.                                                                   |
-| `frontend`     | Strict web rules for filenames, hooks, navigation, event types, fetch, promise chains, style and className. Pair with `react`.                                |
-| `components`   | Restrict exported TSX components to Factory's page, module, view, layout and provider filenames.                                                              |
+## Optional Factory conventions
 
-The custom rules report errors. Native rules keep Biome's fixes. To suppress one custom rule on a line, use a reasoned comment such as `// biome-ignore lint/plugin/noExportedFunctionExpressions: framework requires an expression`. See [rule coverage and limitations](docs/coverage.md) before enforcing this in CI. Keep your TypeScript compiler check.
+Append these after `biome-guardrails` only where the conventions fit.
 
-## Optional companion files
+| Entry                           | Adds                                                                                                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `biome-guardrails/organization` | Dedicated files for types, enums, constants, errors and test utilities. Requires sibling tests instead of a separate `__tests__` directory. Allows enums in `enums.ts`. |
+| `biome-guardrails/backend`      | Absolute module paths, absolute Jest mock paths and a project-provided `MetaError` on direct throws.                                                                    |
+| `biome-guardrails/routes`       | Factory HTTP middleware and strict v0 schemas.                                                                                                                          |
+| `biome-guardrails/frontend`     | Web conventions for filenames, effects, memoization, routing, events, fetch and promise chains. Forbids `style` and `className`, including on native components.        |
+| `biome-guardrails/components`   | Restricts public TSX components to Factory page, module, view, layout and provider filenames.                                                                           |
 
-Run one command against source directories. The command exits with status 1 when files are missing. It scans the filesystem independently of Biome and skips dependency, build, coverage and common framework output directories.
+Custom rules report errors. Native rules keep Biome's fixes. To suppress a custom rule, give its exported name and a reason, such as `// biome-ignore lint/plugin/noExportedFunctionExpressions: framework requires an expression`.
+
+Check [coverage and limitations](docs/coverage.md) before adoption. Keep your TypeScript check in CI. The custom type checks only resolve local bindings.
+
+## Check for missing files
+
+These two optional checks need filesystem access. They run separately from Biome, scan the directories you pass and exit with status 1 for missing files. They skip common dependency and build directories and do not read ignore files.
 
 ```sh
-# Backend. Check for sibling .test.ts files.
+# Check backend TypeScript files for sibling tests.
 bunx biome-guardrails-files src
 
-# Frontend. Check sibling tests and require .stories.tsx for TSX.
+# Check TS and TSX files for sibling tests and TSX files for stories.
 bunx biome-guardrails-files --frontend src
 ```
 
 ## Development
 
-Run `bun install --frozen-lockfile`, then `bun run check`. Jest launches the actual Biome CLI in isolated consumer directories. To check one suite, use `bun run test __tests__/presets.test.cjs`.
+Run `bun install --frozen-lockfile` and `bun run check`. The suite packs the distribution and runs Biome against isolated consumer projects. Run a specific suite with `bun run test __tests__/plugins.test.cjs`. See the [release guide](https://github.com/cedricfressin/biome-guardrails/blob/main/docs/releasing.md) for npm setup.
 
 [Apache-2.0](LICENSE) · [Upstream credits](NOTICE)

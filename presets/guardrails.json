@@ -1,15 +1,33 @@
 {
   "root": false,
   "plugins": [
-    { "path": "../plugins/core.ts", "resolutionKind": "config" },
-    { "path": "../plugins/cloudflare.ts", "resolutionKind": "config" }
+    {
+      "path": "../plugins/core.ts",
+      "resolutionKind": "config"
+    },
+    {
+      "path": "../plugins/cloudflare.ts",
+      "resolutionKind": "config"
+    },
+    {
+      "path": "../plugins/hooks.ts",
+      "resolutionKind": "config"
+    },
+    {
+      "path": "../plugins/web.ts",
+      "resolutionKind": "config"
+    }
   ],
   "linter": {
     "rules": {
       "correctness": {
         "noUndeclaredDependencies": "error",
         "noUnusedImports": "error",
-        "noUnusedVariables": "error"
+        "noUnusedVariables": "error",
+        "useHookAtTopLevel": "error",
+        "useExhaustiveDependencies": "error",
+        "useJsxKeyInIterable": "error",
+        "noNestedComponentDefinitions": "error"
       },
       "nursery": {
         "noArrayDelete": "error",
@@ -40,7 +58,9 @@
         "useAwaitThenable": "error",
         "useExhaustiveSwitchCases": {
           "level": "error",
-          "options": { "requireExplicitCase": false }
+          "options": {
+            "requireExplicitCase": false
+          }
         },
         "usePromiseRejectErrors": "error",
         "useSetHas": "error",
@@ -50,14 +70,20 @@
         "noUselessSpread": "error",
         "useSetSize": "error",
         "useCatchErrorName": "error",
-        "noInvalidRemoveEventListener": "error"
+        "noInvalidRemoveEventListener": "error",
+        "noReactDirectStateMutation": "error",
+        "useReactCompiler": "error"
       },
       "performance": {
         "noBarrelFile": "error",
         "noReExportAll": "error",
         "noAccumulatingSpread": "error"
       },
-      "security": { "noGlobalEval": "error" },
+      "security": {
+        "noGlobalEval": "error",
+        "noDangerouslySetInnerHtml": "error",
+        "noDangerouslySetInnerHtmlWithChildren": "error"
+      },
       "style": {
         "noCommonJs": "error",
         "noDefaultExport": "error",
@@ -65,7 +91,9 @@
         "noParameterAssign": "error",
         "useImportType": {
           "level": "error",
-          "options": { "style": "separatedType" }
+          "options": {
+            "style": "separatedType"
+          }
         },
         "useThrowOnlyError": "error",
         "useErrorCause": "error"
@@ -74,23 +102,38 @@
         "noConsole": "error",
         "noDoubleEquals": {
           "level": "error",
-          "options": { "ignoreNull": false }
+          "options": {
+            "ignoreNull": false
+          }
         },
         "noExplicitAny": "error",
         "noImportCycles": "error",
         "noFocusedTests": "error",
-        "useArraySortCompare": "error"
+        "useArraySortCompare": "error",
+        "noArrayIndexKey": "error"
       }
     }
   },
   "overrides": [
     {
       "includes": ["**/index.ts"],
-      "linter": { "rules": { "performance": { "noBarrelFile": "off" } } }
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off"
+          }
+        }
+      }
     },
     {
       "includes": ["**/*.config.*", "**/mocks/**", "**/*.stories.*"],
-      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
     },
     {
       "includes": [
@@ -99,9 +142,16 @@
       ],
       "linter": {
         "rules": {
-          "nursery": { "noUnsafeMemberAccess": "off" },
-          "style": { "noNonNullAssertion": "off", "useThrowOnlyError": "off" },
-          "suspicious": { "noExplicitAny": "off" }
+          "nursery": {
+            "noUnsafeMemberAccess": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off",
+            "useThrowOnlyError": "off"
+          },
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
         }
       }
     },
@@ -109,7 +159,10 @@
       "includes": ["**/*.{js,jsx,mjs,cjs}"],
       "linter": {
         "rules": {
-          "nursery": { "noUnsafeMemberAccess": "off", "noUnsafeReturn": "off" }
+          "nursery": {
+            "noUnsafeMemberAccess": "off",
+            "noUnsafeReturn": "off"
+          }
         }
       }
     },
@@ -117,7 +170,24 @@
       "includes": ["**/*.test.{js,ts,tsx,jsx}", "**/test-utils/**"],
       "linter": {
         "rules": {
-          "suspicious": { "noConsole": "off", "noExplicitAny": "off" }
+          "suspicious": {
+            "noConsole": "off",
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/app/**/*.{tsx,jsx}",
+        "**/App.{tsx,jsx}",
+        "**/pages/**/*.{tsx,jsx}"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
         }
       }
     }
