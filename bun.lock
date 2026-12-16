@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "biome-guardrails",
+      "name": "@cedricfressin/biome",
       "devDependencies": {
         "@biomejs/biome": "2.6.11",
         "@biomejs/runtime": "2.6.11",

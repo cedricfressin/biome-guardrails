@@ -38,11 +38,11 @@ jobs:
           GUARDRAILS_ARCHIVE="$PWD/$archive" bun run check
       - name: Check that the release version can be published
         if: github.event_name == 'release' && !github.event.release.prerelease
-        run: npm publish ./biome-guardrails-*.tgz --dry-run --ignore-scripts --access public
+        run: npm publish ./cedricfressin-biome-*.tgz --dry-run --ignore-scripts --access public
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-package
-          path: biome-guardrails-*.tgz
+          path: cedricfressin-biome-*.tgz
           if-no-files-found: error
           retention-days: 7
 
@@ -63,18 +63,18 @@ jobs:
         with:
           name: npm-package
       - name: Publish the tested archive to npm
-        run: npm publish ./biome-guardrails-*.tgz --ignore-scripts --access public --provenance
+        run: npm publish ./cedricfressin-biome-*.tgz --ignore-scripts --access public --provenance
       - name: Verify the published archive
         run: |
           version="${GITHUB_REF_NAME#v}"
-          expected="sha512-$(openssl dgst -sha512 -binary "biome-guardrails-$version.tgz" | openssl base64 -A)"
+          expected="sha512-$(openssl dgst -sha512 -binary "cedricfressin-biome-$version.tgz" | openssl base64 -A)"
           for _ in {1..30}; do
-            if actual=$(npm view "biome-guardrails@$version" dist.integrity --prefer-online); then
+            if actual=$(npm view "@cedricfressin/biome@$version" dist.integrity --prefer-online); then
               break
             fi
             sleep 20
           done
           if [[ "$actual" != "$expected" ]]; then
-            echo "::error::Check npm availability and archive integrity for biome-guardrails@$version before retrying"
+            echo "::error::Check npm availability and archive integrity for @cedricfressin/biome@$version before retrying"
             exit 1
           fi

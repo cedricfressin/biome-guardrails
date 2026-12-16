@@ -4,21 +4,19 @@ Add [Factory AI](https://github.com/Factory-AI/eslint-plugin) and [Cloudflare](h
 
 ## Install
 
-Install from the GitHub tag with Bun under the alias `cedricfressin`. Keep the existing `.gitignore` at your project root because Ultracite enables Git integration.
+In a project using Ultracite with Biome, install [@cedricfressin/biome](https://www.npmjs.com/package/@cedricfressin/biome) as a development dependency.
 
 ```sh
-bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 'cedricfressin@github:cedricfressin/biome-guardrails#v0.3.1'
+bun add -D @cedricfressin/biome
 ```
 
-Once 0.3.1 is available on [npm](https://www.npmjs.com/package/biome-guardrails), replace the last argument with the [npm alias](https://docs.npmjs.com/cli/v11/using-npm/package-spec/#aliases) `cedricfressin@npm:biome-guardrails@0.3.1`.
-
-If you already install the package under its original name, keep `"biome-guardrails"` in `extends`. Both entries load the same preset.
+The tested versions are `@biomejs/biome@2.6.11` and `ultracite@8.3.2`. Keep a `.gitignore` at the project root for Ultracite's Git integration.
 
 Keep Biome pinned. Its [JavaScript plugin API](https://biomejs.dev/guides/plugins/) is in developer preview and can change between patches.
 
 ## Configure
 
-Append `cedricfressin/biome/guardrails` once, after your existing Ultracite entries in `biome.jsonc`. This example covers a universal app.
+Append `@cedricfressin/biome/guardrails` once, after your existing Ultracite entries in `biome.jsonc`. This example covers a universal app.
 
 ```jsonc
 {
@@ -26,7 +24,7 @@ Append `cedricfressin/biome/guardrails` once, after your existing Ultracite entr
     "ultracite/biome/core",
     "ultracite/biome/react",
     "ultracite/biome/react-native",
-    "cedricfressin/biome/guardrails"
+    "@cedricfressin/biome/guardrails"
   ]
 }
 ```
@@ -46,7 +44,9 @@ export function sum(a: number, b: number) {
 }
 ```
 
-**Upgrading from 0.1.0** — Remove the old scoped package and its core, React and React Native entries. Replace them with the single entry above. Update optional paths to the unscoped names below.
+## Migrating from biome-guardrails
+
+Remove the previous dependency with `bun remove biome-guardrails` or `bun remove cedricfressin` if you used the alias. Install the scoped package as shown above. Replace the old Guardrails entry in `extends` with `@cedricfressin/biome/guardrails` and update any optional entries using the table below. The file checker still uses `biome-guardrails-files`.
 
 ## Autofix
 
@@ -69,15 +69,15 @@ Expo Router files can re-export screens. Native styles, semantic HTML and inline
 
 ## Optional Factory conventions
 
-Append these after `cedricfressin/biome/guardrails` only where the conventions fit.
+Append these after `@cedricfressin/biome/guardrails` only where the conventions fit.
 
-| Entry                        | Adds                                                                                                                                                              |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cedricfressin/organization` | Dedicated files for types, enums, constants, errors and test utilities. Accepts sibling tests and `__tests__`. Allows enums in `enums.ts`.                        |
-| `cedricfressin/backend`      | Absolute module paths, absolute Jest mock paths and a project-provided `MetaError` on direct throws.                                                              |
-| `cedricfressin/routes`       | Factory HTTP middleware and strict v0 schemas.                                                                                                                    |
-| `cedricfressin/frontend`     | Strict web conventions for filenames, typography, effects, memoization, navigation and promises. Forbids `style` and `className`, including on native components. |
-| `cedricfressin/components`   | Restricts public TSX components to Factory page, module, view, layout and provider filenames.                                                                     |
+| Entry                               | Adds                                                                                                                                                              |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@cedricfressin/biome/organization` | Dedicated files for types, enums, constants, errors and test utilities. Accepts sibling tests and `__tests__`. Allows enums in `enums.ts`.                        |
+| `@cedricfressin/biome/backend`      | Absolute module paths, absolute Jest mock paths and a project-provided `MetaError` on direct throws.                                                              |
+| `@cedricfressin/biome/routes`       | Factory HTTP middleware and strict v0 schemas.                                                                                                                    |
+| `@cedricfressin/biome/frontend`     | Strict web conventions for filenames, typography, effects, memoization, navigation and promises. Forbids `style` and `className`, including on native components. |
+| `@cedricfressin/biome/components`   | Restricts public TSX components to Factory page, module, view, layout and provider filenames.                                                                     |
 
 To suppress a custom rule, give its exported name and a reason, such as `// biome-ignore lint/plugin/noExportedFunctionExpressions: framework requires an expression`.
 

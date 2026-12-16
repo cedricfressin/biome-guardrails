@@ -5,8 +5,7 @@ const {
   mkdtempSync,
   mkdirSync,
   rmSync,
-  writeFileSync,
-  symlinkSync
+  writeFileSync
 } = require('node:fs')
 const { join, resolve, dirname } = require('node:path')
 const { beforeAll, afterAll } = require('@jest/globals')
@@ -31,9 +30,8 @@ beforeAll(() => {
         { encoding: 'utf8' }
       ).trim()
     )
-  const dest = join(install, 'node_modules/biome-guardrails')
+  const dest = join(install, 'node_modules/@cedricfressin/biome')
   mkdirSync(dest, { recursive: true })
-  symlinkSync(dest, join(install, 'node_modules/cedricfressin'), 'junction')
   execFileSync('tar', ['-xzf', archive, '-C', dest, '--strip-components=1'])
 }, 30_000)
 afterAll(() => {
@@ -71,8 +69,8 @@ function lint(
   const settings = config ?? {
     extends: [
       ...['core', ...frameworks].map((name) => `ultracite/biome/${name}`),
-      'cedricfressin/biome/guardrails',
-      ...extras.map((name) => `cedricfressin/${name}`)
+      '@cedricfressin/biome/guardrails',
+      ...extras.map((name) => `@cedricfressin/biome/${name}`)
     ]
   }
   const cwd = createProject(settings, { ...files, [file]: code })
@@ -114,6 +112,6 @@ function diagnostics(file, code, options) {
   return lint(file, code, options).items
 }
 function packedFile(name) {
-  return join(install, 'node_modules/biome-guardrails', name)
+  return join(install, 'node_modules/@cedricfressin/biome', name)
 }
 module.exports = { createProject, diagnostics, lint, packedFile }

@@ -48,15 +48,10 @@ test('should load the documented example from the npm archive', () => {
     'ultracite/biome/core',
     'ultracite/biome/react',
     'ultracite/biome/react-native',
-    'cedricfressin/biome/guardrails'
+    '@cedricfressin/biome/guardrails'
   ])
-  const { version } = JSON.parse(
-    readFileSync(packedFile('package.json'), 'utf8')
-  )
-  expect(readme).toContain(`cedricfressin@npm:biome-guardrails@${version}`)
-  expect(readme).toContain(
-    `cedricfressin@github:cedricfressin/biome-guardrails#v${version}`
-  )
+  expect(readme).toContain('bun add -D @cedricfressin/biome')
+  expect(readme).not.toContain('cedricfressin@npm:')
   const result = diagnostics(
     'math.ts',
     'export const sum = (a:number,b:number) => a+b',
@@ -71,7 +66,9 @@ test('should load the documented example from the npm archive', () => {
 })
 test('should resolve documentation and entry points when installed from npm', () => {
   const manifest = JSON.parse(readFileSync(packedFile('package.json'), 'utf8'))
-  expect(manifest.name).toBe('biome-guardrails')
+  expect(manifest.name).toBe('@cedricfressin/biome')
+  expect(manifest.exports['./guardrails']).toBe('./presets/guardrails.json')
+  expect(manifest.publishConfig.access).toBe('public')
   expect(manifest.author).toContain('hello@cedricfressin.com')
   for (const entry of [
     ...Object.values(manifest.exports),
@@ -90,8 +87,8 @@ test('should resolve documentation and entry points when installed from npm', ()
   }
 })
 
-test('should keep the original package entry point working', () => {
-  const config = { extends: ['ultracite/biome/core', 'biome-guardrails'] }
+test('should also load the preset when extending the scoped package root', () => {
+  const config = { extends: ['ultracite/biome/core', '@cedricfressin/biome'] }
   const result = diagnostics(
     'math.ts',
     'export const sum = (a:number,b:number) => a+b',

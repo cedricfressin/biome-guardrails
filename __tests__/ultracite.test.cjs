@@ -18,7 +18,7 @@ const config = {
     'ultracite/biome/core',
     'ultracite/biome/react',
     'ultracite/biome/react-native',
-    'cedricfressin/biome/guardrails'
+    '@cedricfressin/biome/guardrails'
   ]
 }
 
