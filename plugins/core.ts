@@ -50,6 +50,7 @@ const BLOCKS = nodeKinds(
   'JS_FUNCTION_BODY',
   'JS_BLOCK_STATEMENT'
 )
+const JEST_SETUP = /(?:^|[/\\])jest\.setup\.(?:ts|[cm]?js)$/u
 const IS_TEST = /\.(?:test|spec)\.|(?:^|[/\\])__tests__[/\\]/u
 
 export const noUnstableMockModule = defineRule({
@@ -68,7 +69,11 @@ export const noUnstableMockModule = defineRule({
 export const jestMockRequireActual = defineRule({
   query: ast('JS_CALL_EXPRESSION'),
   run(node, { filePath }) {
-    if (node.callee?.text !== 'jest.mock' || !IS_TEST.test(filePath)) {
+    if (
+      node.callee?.text !== 'jest.mock' ||
+      !IS_TEST.test(filePath) ||
+      JEST_SETUP.test(filePath)
+    ) {
       return
     }
     const factory = node.arguments?.args[1]

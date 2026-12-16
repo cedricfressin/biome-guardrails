@@ -12,10 +12,6 @@
     {
       "path": "../plugins/hooks.ts",
       "resolutionKind": "config"
-    },
-    {
-      "path": "../plugins/web.ts",
-      "resolutionKind": "config"
     }
   ],
   "linter": {
@@ -89,10 +85,16 @@
         "noDefaultExport": "error",
         "noNonNullAssertion": "error",
         "noParameterAssign": "error",
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": {
+            "style": "type"
+          }
+        },
         "useImportType": {
           "level": "error",
           "options": {
-            "style": "separatedType"
+            "style": "auto"
           }
         },
         "useThrowOnlyError": "error",
@@ -116,7 +118,42 @@
   },
   "overrides": [
     {
-      "includes": ["**/index.ts"],
+      "includes": [
+        "**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+        "**/__tests__/**",
+        "**/jest.setup.{ts,js,cjs,mjs}"
+      ],
+      "javascript": {
+        "globals": [
+          "__DEV__",
+          "jest",
+          "test",
+          "it",
+          "expect",
+          "describe",
+          "beforeAll",
+          "beforeEach",
+          "afterEach",
+          "afterAll"
+        ]
+      }
+    },
+    {
+      "includes": ["**/jest.setup.{ts,js,cjs,mjs}"],
+      "linter": { "rules": { "style": { "noCommonJs": "off" } } }
+    },
+    {
+      "includes": ["**/*.{tsx,jsx}"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noJsxPropsBind": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/index.{ts,tsx,js,jsx}"],
       "linter": {
         "rules": {
           "performance": {
@@ -126,7 +163,12 @@
       }
     },
     {
-      "includes": ["**/*.config.*", "**/mocks/**", "**/*.stories.*"],
+      "includes": [
+        "**/*.config.*",
+        "**/mocks/**",
+        "**/*.stories.*",
+        "**/App.{tsx,jsx}"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -180,13 +222,27 @@
     {
       "includes": [
         "**/app/**/*.{tsx,jsx}",
-        "**/App.{tsx,jsx}",
-        "**/pages/**/*.{tsx,jsx}"
+        "**/pages/**/*.{tsx,jsx}",
+        "**/pages/api/**/*.{ts,js}",
+        "**/app/+middleware.{ts,js}"
       ],
       "linter": {
         "rules": {
           "style": {
             "noDefaultExport": "off"
+          },
+          "performance": {
+            "noBarrelFile": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/app/**/*+api.{ts,js}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": "off"
           }
         }
       }

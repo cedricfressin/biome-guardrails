@@ -65,8 +65,8 @@ const cases = {
   ],
   noConfusingNonNullAssertion: ['x! == y', '(x!) == y'],
   noUnsafeDictionaryType: [
-    'type A=Record<string,unknown>',
-    'type A=Record<string,number>'
+    'type A=Record<string,any>',
+    'type A=Record<string,unknown>'
   ],
   noWidenThenAssert: [
     'const x:unknown=42;const y=x as number',
@@ -74,7 +74,9 @@ const cases = {
   ],
   noUseEffectInHooks: [
     'function useClock(){useMountEffect(fn)}',
-    'function userProfile(){useEffect(fn)}'
+    'function userProfile(){useMountEffect(fn)}',
+    'index.ts',
+    'frontend'
   ],
   noDynamicStyledComponents: [
     'import css from "styled-components"; function Card(){const Box=css.div`color:red;`}',
@@ -83,7 +85,8 @@ const cases = {
   noPlainHtmlTextElements: [
     'const el=<p>Hello</p>',
     'const el=<View><Text>Hello</Text></View>',
-    'Card.tsx'
+    'Card.tsx',
+    'frontend'
   ],
   noExportedStringUnionTypes: [
     'export type A="a"|"b"',

@@ -10,7 +10,7 @@ const TEST_FILE = /\.(?:test|spec)\./u
 const TEST_CALL =
   /^(?:describe|it|test|beforeEach|afterEach|beforeAll|afterAll|expect|jest|vitest|cy|assert|should|mock)(?:\.|$)/u
 const TEST_NAME = /.+\.test\.tsx?$/u
-const TEST_DIRECTORY = /(?:^|[/\\])(?:test|__tests__)[/\\]/u
+const TEST_DIRECTORY = /(?:^|[/\\])test[/\\]/u
 const DEDICATED_FILE = /^(?:types\.ts|enums\.ts|(?:constants|errors)\.tsx?)$/u
 const SEPARATOR = /[/\\]/u
 const SCHEMA_FILE = /(?:^|[/\\])schema\.ts$/u
@@ -190,7 +190,7 @@ export const testFileLocation = defineRule({
       registerDiagnostic(
         root,
         'error',
-        'Please colocate each test as name.test.ts or name.test.tsx beside its source.'
+        'Please colocate tests beside the source or in its __tests__ directory.'
       )
     }
     if (

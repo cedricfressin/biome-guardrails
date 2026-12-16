@@ -1,5 +1,20 @@
 {
   "root": false,
-  "plugins": [{ "path": "../plugins/frontend.ts", "resolutionKind": "config" }],
-  "linter": { "rules": { "nursery": { "useAwaitInsteadOfThen": "error" } } }
+  "plugins": [
+    {
+      "path": "../plugins/frontend.ts",
+      "resolutionKind": "config"
+    },
+    {
+      "path": "../plugins/web.ts",
+      "resolutionKind": "config"
+    }
+  ],
+  "linter": {
+    "rules": {
+      "nursery": {
+        "useAwaitInsteadOfThen": "error"
+      }
+    }
+  }
 }

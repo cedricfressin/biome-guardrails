@@ -19,7 +19,7 @@ test.each([
   ['app.ts', "jest.doMock('fs', fn)", 'Use jest.mock'],
   ['app.ts', 'task.then(ok, e=>warn(e))', 'rejection reason as unknown'],
   ['app.ts', 'Reflect.apply(fn,obj,args)', 'typed property access'],
-  ['app.ts', 'function read(): Promise<unknown> {return input}', 'domain type'],
+  ['app.ts', 'type Payload = string | unknown', 'alias hides unknown'],
   // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture must preserve the interpolation for Biome.
   ['app.ts', 'logInfo(`Hi ${user}`)', 'structured metadata'],
   [
@@ -64,7 +64,7 @@ test.each([
     'Only declarations belonging to errors.ts',
     'organization'
   ],
-  ['src/__tests__/a.test.ts', 'test("a",fn)', 'colocate', 'organization'],
+  ['src/test/a.test.ts', 'test("a",fn)', 'colocate', 'organization'],
   [
     'app/api/route.ts',
     'export const POST=()=>read()',
@@ -125,9 +125,9 @@ test.each([
   ],
   ['src/errors.ts', 'export class ApiError extends Error {}', 'organization'],
   ['src/constants.ts', 'export const LIMIT=1', 'organization'],
-  ['Card.test.tsx', 'const view=<p>Hi</p>'],
-  ['Card.stories.tsx', 'const view=<p>Hi</p>'],
-  ['Card.tsx', 'const view=<div><Text>Hi</Text></div>'],
+  ['Card.test.tsx', 'const view=<p>Hi</p>', 'frontend'],
+  ['Card.stories.tsx', 'const view=<p>Hi</p>', 'frontend'],
+  ['Card.tsx', 'const view=<div><Text>Hi</Text></div>', 'frontend'],
   ['Card.tsx', 'const view=<a target="_blank" href="/">Hi</a>', 'frontend'],
   ['Card.view.tsx', 'export function CardView(){return <Text/>}', 'components'],
   [

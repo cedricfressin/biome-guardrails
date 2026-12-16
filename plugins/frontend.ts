@@ -75,6 +75,43 @@ export const filenameMatchExport = defineRule({
   }
 })
 
+const EFFECT = /^(?:React\.)?use[A-Z0-9]\w*Effect$/u
+const HOOK_NAME = /^use[A-Z0-9]/u
+const TEST_FILE = /\.(?:test|spec)\./u
+
+const HOOKS = nodeKinds(
+  'JS_VARIABLE_DECLARATOR',
+  'JS_FUNCTION_DECLARATION',
+  'JS_FUNCTION_EXPRESSION',
+  'JS_FUNCTION_EXPORT_DEFAULT_DECLARATION'
+)
+export const noUseEffectInHooks = defineRule({
+  query: ast('JS_CALL_EXPRESSION'),
+  run(node, { filePath }) {
+    const name = node.callee?.text ?? ''
+    if (
+      TEST_FILE.test(filePath) ||
+      EFFECT_HOOK.test(name) ||
+      !EFFECT.test(name)
+    ) {
+      return
+    }
+    if (
+      node
+        .ancestors()
+        .some(
+          (parent) => HOOKS.has(parent) && HOOK_NAME.test(parent.id?.text ?? '')
+        )
+    ) {
+      registerDiagnostic(
+        node,
+        'error',
+        'Avoid effects inside a custom hook. Move the effect to its caller.'
+      )
+    }
+  }
+})
+
 export const frontendCalls = defineRule({
   query: ast('JS_CALL_EXPRESSION'),
   run(node) {

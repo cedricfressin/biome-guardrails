@@ -1,6 +1,6 @@
 'use strict'
 const { test, expect } = require('@jest/globals')
-const { diagnostics } = require('../test-support/consumer.cjs')
+const { diagnostics, lint } = require('../test-support/consumer.cjs')
 
 test.each(
   [[], ['react'], ['react-native'], ['react', 'react-native']].map(
@@ -12,7 +12,7 @@ test.each(
     const options = { frameworks }
     const result = diagnostics(
       'use-clock.ts',
-      'export const useClock = () => {useMountEffect(tick)}',
+      'export const useClock = () => {logInfo("tick " + timestamp)}',
       options
     )
     expect(
@@ -22,7 +22,7 @@ test.each(
     ).toEqual(
       expect.arrayContaining([
         expect.stringContaining('function declaration'),
-        expect.stringContaining('inside a custom hook')
+        expect.stringContaining('structured metadata')
       ])
     )
     expect(result.filter((item) => item.category === 'plugin')).toHaveLength(2)
@@ -98,6 +98,32 @@ test('should keep the original package entry point working', () => {
     { config }
   )
   expect(result).toContainEqual(
+    expect.objectContaining({
+      category: 'plugin',
+      message: expect.stringContaining('function declaration')
+    })
+  )
+})
+
+test('should fix a native import and preserve the custom diagnostic when applying safe fixes', () => {
+  const { code, items } = lint(
+    'read.ts',
+    'import { Result, result } from "./lib";export const read = (input:Result) => input.id + result.id',
+    {
+      write: true,
+      files: {
+        'lib.ts': 'export type Result={id:number};export const result={id:1}'
+      }
+    }
+  )
+  expect(code).toContain('type Result')
+  expect(code).toContain(
+    'export const read = (input:Result) => input.id + result.id'
+  )
+  expect(items.map((item) => item.category)).not.toContain(
+    'lint/style/useImportType'
+  )
+  expect(items).toContainEqual(
     expect.objectContaining({
       category: 'plugin',
       message: expect.stringContaining('function declaration')

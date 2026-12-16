@@ -1,6 +1,7 @@
 'use strict'
 const { execFileSync, spawnSync } = require('node:child_process')
 const {
+  readFileSync,
   mkdtempSync,
   mkdirSync,
   rmSync,
@@ -41,10 +42,17 @@ afterAll(() => {
   }
 })
 
-function diagnostics(
+function lint(
   file,
   code,
-  { extras = [], frameworks = [], config, files = {}, pluginsOnly = false } = {}
+  {
+    extras = [],
+    frameworks = [],
+    config,
+    files = {},
+    pluginsOnly = false,
+    write = false
+  } = {}
 ) {
   const cwd = mkdtempSync(join(install, 'project-'))
   try {
@@ -69,6 +77,7 @@ function diagnostics(
       resolve('node_modules/.bin/biome'),
       [
         'lint',
+        ...(write ? ['--write'] : []),
         '--reporter=json',
         '--max-diagnostics=none',
         ...(pluginsOnly ? ['--only=plugin'] : []),
@@ -87,17 +96,20 @@ function diagnostics(
       failure ||
       summary.skipped ||
       summary.diagnosticsNotPrinted ||
-      !summary.unchanged ||
+      summary.changed + summary.unchanged !== 1 ||
       result.status !== Number(summary.errors > 0)
     ) {
       throw new Error(JSON.stringify({ failure, summary }))
     }
-    return items
+    return { items, code: write ? readFileSync(join(cwd, file), 'utf8') : code }
   } finally {
     rmSync(cwd, { recursive: true, force: true })
   }
 }
+function diagnostics(file, code, options) {
+  return lint(file, code, options).items
+}
 function packedFile(name) {
   return join(install, 'node_modules/biome-guardrails', name)
 }
-module.exports = { diagnostics, packedFile }
+module.exports = { diagnostics, lint, packedFile }

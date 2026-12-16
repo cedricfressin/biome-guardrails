@@ -130,9 +130,13 @@ const cases = {
   noDefaultExport: ['export default function f(){}', 'export function f(){}'],
   noNonNullAssertion: ['read(value!)', 'read(value)'],
   noParameterAssign: ['function f(x){x=1}', 'function f(x){return x+1}'],
+  useConsistentTypeDefinitions: [
+    'interface Item {id:string}',
+    'type Item = {id:string}'
+  ],
   useImportType: [
-    'import {type X,x} from "./lib";const y:X=x',
-    'import type {X} from "./lib";import {x} from "./lib";const y:X=x'
+    'import {X,x} from "./lib";const y:X=x',
+    'import {type X,x} from "./lib";const y:X=x'
   ],
   useThrowOnlyError: ['throw "bad"', 'throw new Error("bad")'],
   useErrorCause: [

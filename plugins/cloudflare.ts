@@ -170,28 +170,15 @@ export const noDynamicReflect = defineRule({
 })
 
 export const noUnknownContracts = defineRule({
-  query: ast('TS_TYPE_ALIAS_DECLARATION', 'TS_RETURN_TYPE_ANNOTATION'),
+  query: ast('TS_TYPE_ALIAS_DECLARATION'),
   run(node) {
     const type = node.ty
-    const alias = node.kind === 'TS_TYPE_ALIAS_DECLARATION'
     const variants = type?.kind === 'TS_UNION_TYPE' ? type.types : [type]
-    const unknown = variants.some(
-      (value) =>
-        value?.kind === 'TS_UNKNOWN_TYPE' ||
-        (!alias &&
-          value?.kind === 'TS_REFERENCE_TYPE' &&
-          (value.name?.text === 'Promise' ||
-            value.name?.text === 'PromiseLike') &&
-          value.typeArguments?.tsTypeArgumentList[0]?.kind ===
-            'TS_UNKNOWN_TYPE')
-    )
-    if (unknown) {
+    if (variants.some((value) => value?.kind === 'TS_UNKNOWN_TYPE')) {
       registerDiagnostic(
         node,
         'error',
-        alias
-          ? 'This alias hides unknown. Keep it explicit at the boundary.'
-          : 'Parse the value and return a domain type.'
+        'This alias hides unknown. Keep it explicit at the boundary.'
       )
     }
   }
@@ -257,7 +244,7 @@ export const noArrayFilterMap = defineRule({
 })
 
 const BROAD_KEYS = new Set(['string', 'number', 'symbol', 'PropertyKey'])
-const BROAD_VALUES = new Set(['unknown', 'any', 'object', '{}'])
+const BROAD_VALUES = new Set(['any', 'object', '{}'])
 const KNOWN_VALUES = nodeKinds(
   'JS_NUMBER_LITERAL_EXPRESSION',
   'JS_STRING_LITERAL_EXPRESSION',

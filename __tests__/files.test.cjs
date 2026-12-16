@@ -54,3 +54,26 @@ test('should succeed when all companions exist inside the requested directory', 
   expect(result.stderr).toBe('')
   expect(result.status).toBe(0)
 })
+
+test.each([
+  [['src/sum.ts', 'src/__tests__/sum.test.ts', 'src/__tests__/fixtures.ts']],
+  [
+    [
+      'src/card.tsx',
+      'src/__tests__/card.test.tsx',
+      'src/card.stories.tsx',
+      'src/app/_layout.tsx',
+      'src/app/+not-found.tsx',
+      'src/app/+html.tsx',
+      'src/app/+middleware.ts',
+      'src/jest.setup.ts',
+      'src/tests/fixtures/user.ts',
+      'src/lib/services/auth.ts'
+    ],
+    '--frontend'
+  ]
+])('should accept tests in __tests__ when checking %j', (files, ...args) => {
+  const result = check(files, ...args)
+  expect(result.stderr).toBe('')
+  expect(result.status).toBe(0)
+})
