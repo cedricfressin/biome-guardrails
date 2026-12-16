@@ -6,7 +6,7 @@ The default preset combines core and React checks in one entry. The optional Fac
 
 ## Fixes and compatibility
 
-Of the 66 native rules explicitly enabled in the default preset, Biome 2.6.11 lists two safe fixes (`useImportType` and `noDuplicateTypeConstituents`), 21 unsafe fixes and 43 rules without a fix. Run `bunx biome explain <rule>` for details. Additional Ultracite rules have their own fixes. All 37 custom rules across the presets report diagnostics only.
+Of the 66 native rules explicitly enabled in the default preset, Biome 2.6.11 lists two safe fixes (`useImportType` and `noDuplicateTypeConstituents`), 21 unsafe fixes and 43 rules without a fix. Run `bunx biome explain <rule>` for details. Additional Ultracite rules have their own fixes. Of the 37 custom rules across the presets, `noConfusingNonNullAssertion` supplies a [safe fix](https://biomejs.dev/reference/javascript-plugins/#registerdiagnostic) for direct non-null assertions before `==` or `===`. The remaining 36 report diagnostics only. The integration suite runs `ultracite fix` on a consumer of the packed archive, repeats the command to verify stability and runs `ultracite check`.
 
 The preset overrides Ultracite's preference for interfaces and separate type imports. It prefers type aliases, accepts mixed imports such as `import { useState, type ComponentProps } from "react"`, and allows inline callbacks in JSX. The default allows effects in custom hooks and retains React's dependency and ordering checks. React Compiler diagnostics do not enforce a general ban on manual memoization.
 

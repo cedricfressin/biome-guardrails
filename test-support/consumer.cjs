@@ -42,6 +42,20 @@ afterAll(() => {
   }
 })
 
+function createProject(settings, files) {
+  const cwd = mkdtempSync(join(install, 'project-'))
+  for (const [name, source] of Object.entries({
+    '.gitignore': 'node_modules/\n',
+    'package.json': '{"name":"consumer","private":true}',
+    'biome.json': JSON.stringify(settings),
+    ...files
+  })) {
+    mkdirSync(dirname(join(cwd, name)), { recursive: true })
+    writeFileSync(join(cwd, name), source)
+  }
+  return cwd
+}
+
 function lint(
   file,
   code,
@@ -54,25 +68,15 @@ function lint(
     write = false
   } = {}
 ) {
-  const cwd = mkdtempSync(join(install, 'project-'))
+  const settings = config ?? {
+    extends: [
+      ...['core', ...frameworks].map((name) => `ultracite/biome/${name}`),
+      'cedricfressin/biome/guardrails',
+      ...extras.map((name) => `cedricfressin/${name}`)
+    ]
+  }
+  const cwd = createProject(settings, { ...files, [file]: code })
   try {
-    const settings = config ?? {
-      extends: [
-        ...['core', ...frameworks].map((name) => `ultracite/biome/${name}`),
-        'cedricfressin/biome/guardrails',
-        ...extras.map((name) => `cedricfressin/${name}`)
-      ]
-    }
-    for (const [name, source] of Object.entries({
-      '.gitignore': 'node_modules/\n',
-      'package.json': '{"name":"consumer","private":true}',
-      'biome.json': JSON.stringify(settings),
-      ...files,
-      [file]: code
-    })) {
-      mkdirSync(dirname(join(cwd, name)), { recursive: true })
-      writeFileSync(join(cwd, name), source)
-    }
     const result = spawnSync(
       resolve('node_modules/.bin/biome'),
       [
@@ -112,4 +116,4 @@ function diagnostics(file, code, options) {
 function packedFile(name) {
   return join(install, 'node_modules/biome-guardrails', name)
 }
-module.exports = { diagnostics, lint, packedFile }
+module.exports = { createProject, diagnostics, lint, packedFile }

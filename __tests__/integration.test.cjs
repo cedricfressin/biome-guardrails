@@ -130,3 +130,22 @@ test('should fix a native import and preserve the custom diagnostic when applyin
     })
   )
 })
+
+test.each([
+  ['value! == target', 'value == target'],
+  ['values[id]! === target', 'values[id] === target'],
+  ['value! /* keep */ === target', 'value /* keep */ === target'],
+  ['value /* keep */! === target', 'value /* keep */! === target'],
+  ['value !== target', 'value !== target'],
+  ['value!.id === target', 'value!.id === target'],
+  ['value! > target', 'value! > target']
+])(
+  'should preserve comments and operators when fixing %s',
+  (input, expected) => {
+    const { code } = lint('sample.ts', input, {
+      write: true,
+      pluginsOnly: true
+    })
+    expect(code).toBe(expected)
+  }
+)

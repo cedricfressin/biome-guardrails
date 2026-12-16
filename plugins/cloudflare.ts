@@ -1,6 +1,7 @@
 import type { AnyJsAstNode, SemanticModel } from '@biomejs/runtime/plugin'
 import {
   ast,
+  createMutation,
   defineRule,
   nodeKinds,
   registerDiagnostic
@@ -260,16 +261,27 @@ const KNOWN_VALUES = nodeKinds(
 export const noConfusingNonNullAssertion = defineRule({
   query: ast('JS_BINARY_EXPRESSION'),
   run(node) {
+    const { left, operatorToken } = node
     if (
-      (node.operatorToken === '==' || node.operatorToken === '===') &&
-      node.left?.text.endsWith('!')
+      left?.kind !== 'TS_NON_NULL_ASSERTION_EXPRESSION' ||
+      (operatorToken !== '==' && operatorToken !== '===')
     ) {
-      registerDiagnostic(
-        node.left,
-        'error',
-        'Remove the confusing non-null assertion before this equality operator.'
-      )
+      return
     }
+    const message =
+      'Remove the confusing non-null assertion before this equality operator.'
+    const value = left.expression
+    if (!value || left.text !== `${value.text}!`) {
+      registerDiagnostic(left, 'error', message)
+      return
+    }
+    const mutation = createMutation(left)
+    mutation.replaceNode(left, value)
+    registerDiagnostic(left, 'error', message, {
+      kind: 'safe',
+      message: 'Remove the non-null assertion.',
+      mutation
+    })
   }
 })
 
