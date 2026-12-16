@@ -60,4 +60,13 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: npm-package
-      - run: npm publish ./biome-guardrails-*.tgz --ignore-scripts --access public --provenance
+      - name: Publish the tested archive to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ github.ref_name == 'v0.2.1' && secrets.NPM_TOKEN || '' }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" == v0.2.1 ]]; then
+            : "${NODE_AUTH_TOKEN:?Set the temporary NPM_TOKEN secret for the first publication}"
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/initial.npmrc"
+            echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > "$NPM_CONFIG_USERCONFIG"
+          fi
+          npm publish ./biome-guardrails-*.tgz --ignore-scripts --access public --provenance

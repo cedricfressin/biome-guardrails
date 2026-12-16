@@ -1,6 +1,12 @@
 'use strict'
 const { execFileSync, spawnSync } = require('node:child_process')
-const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = require('node:fs')
+const {
+  mkdtempSync,
+  mkdirSync,
+  rmSync,
+  writeFileSync,
+  symlinkSync
+} = require('node:fs')
 const { join, resolve, dirname } = require('node:path')
 const { beforeAll, afterAll } = require('@jest/globals')
 
@@ -26,6 +32,7 @@ beforeAll(() => {
     )
   const dest = join(install, 'node_modules/biome-guardrails')
   mkdirSync(dest, { recursive: true })
+  symlinkSync(dest, join(install, 'node_modules/cedricfressin'), 'junction')
   execFileSync('tar', ['-xzf', archive, '-C', dest, '--strip-components=1'])
 }, 30_000)
 afterAll(() => {
@@ -44,8 +51,8 @@ function diagnostics(
     const settings = config ?? {
       extends: [
         ...['core', ...frameworks].map((name) => `ultracite/biome/${name}`),
-        'biome-guardrails',
-        ...extras.map((name) => `biome-guardrails/${name}`)
+        'cedricfressin/biome/guardrails',
+        ...extras.map((name) => `cedricfressin/${name}`)
       ]
     }
     for (const [name, source] of Object.entries({

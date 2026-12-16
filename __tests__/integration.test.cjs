@@ -44,7 +44,19 @@ const LOCAL_LINK = /\]\((?<path>(?!https?:)[^)]+)\)/gu
 test('should load the documented example from the npm archive', () => {
   const readme = readFileSync(packedFile('README.md'), 'utf8')
   const config = JSON.parse(README_CONFIG.exec(readme).groups.json)
-  expect(config.extends.at(-1)).toBe('biome-guardrails')
+  expect(config.extends).toEqual([
+    'ultracite/biome/core',
+    'ultracite/biome/react',
+    'ultracite/biome/react-native',
+    'cedricfressin/biome/guardrails'
+  ])
+  const { version } = JSON.parse(
+    readFileSync(packedFile('package.json'), 'utf8')
+  )
+  expect(readme).toContain(`cedricfressin@npm:biome-guardrails@${version}`)
+  expect(readme).toContain(
+    `cedricfressin@github:cedricfressin/biome-guardrails#v${version}`
+  )
   const result = diagnostics(
     'math.ts',
     'export const sum = (a:number,b:number) => a+b',
@@ -76,4 +88,19 @@ test('should resolve documentation and entry points when installed from npm', ()
       ).toBe(true)
     }
   }
+})
+
+test('should keep the original package entry point working', () => {
+  const config = { extends: ['ultracite/biome/core', 'biome-guardrails'] }
+  const result = diagnostics(
+    'math.ts',
+    'export const sum = (a:number,b:number) => a+b',
+    { config }
+  )
+  expect(result).toContainEqual(
+    expect.objectContaining({
+      category: 'plugin',
+      message: expect.stringContaining('function declaration')
+    })
+  )
 })

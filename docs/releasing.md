@@ -1,30 +1,30 @@
 # Releases
 
-The [workflow](../.github/workflows/publish.yml) checks pushes to main, pull requests, manual runs and published GitHub releases. It tests the packed distribution, runs a dry run and saves the tarball as the `npm-package` artifact for seven days. Only a published, stable GitHub release from this repository can start the npm publish job. The tag must match `v` followed by the version in `package.json`.
+[GitHub Actions](../.github/workflows/publish.yml) publishes the tested npm archive automatically when you publish a stable GitHub release. The tag must match `v` followed by the version in `package.json`. Pushes to main, pull requests, prereleases and manual workflow runs only run checks. Drafts and tags alone do not publish.
 
-## First publication
+## First publication (v0.2.1)
 
-[npm trust](https://docs.npmjs.com/cli/v11/commands/npm-trust/) requires an existing package and a maintainer account with two-factor authentication. Use npm 11.21.3 or a compatible newer CLI. Confirm the name is still available and use the intended maintainer account.
+[npm trusted publishing](https://docs.npmjs.com/cli/v11/commands/npm-trust/#prerequisites) requires an existing package. Only the v0.2.1 publish step receives a temporary token.
 
-1. Download the `npm-package` artifact from the green main run for the release commit and unzip it in an empty directory.
-2. Check the contents, sign in and publish the verified archive once. Approve npm's authentication prompts.
-3. Register the trusted publisher for the workflow. Do not configure a GitHub environment name or a persistent npm token.
+1. With the intended npm maintainer account, create a short-lived [granular access token](https://docs.npmjs.com/requiring-2fa-for-package-publishing-and-settings-modification/) with write access to create the unscoped package and Bypass 2FA enabled.
+2. Save it as the [repository secret `NPM_TOKEN`](https://github.com/cedricfressin/biome-guardrails/settings/secrets/actions/new). Publish the v0.2.1 release on GitHub.
+3. Check the [workflow run](https://github.com/cedricfressin/biome-guardrails/actions/workflows/publish.yml) and run `npm view biome-guardrails version`. Revoke the temporary token on npm and delete the GitHub secret.
+
+## Set up trusted publishing once
+
+Before the next stable release, register [GitHub Actions as a trusted publisher](https://docs.npmjs.com/trusted-publishers/) in the npm package settings. Use owner `cedricfressin`, repository `biome-guardrails` and workflow filename `publish.yml`. Allow publishing and leave the environment blank. Alternatively, sign in as a maintainer with 2FA and run the following command.
 
 ```sh
-tar -tzf biome-guardrails-0.2.0.tgz
-npm login
-npm whoami
-npm publish ./biome-guardrails-0.2.0.tgz --access public --ignore-scripts
 npm trust github biome-guardrails --repo cedricfressin/biome-guardrails --file publish.yml --allow-publish
 ```
 
-Do not publish a GitHub release for the version already uploaded manually. npm versions are immutable. A Git tag by itself does not trigger publication.
+Publish the next stable release [within two days](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry) of registering the publisher or the configuration expires.
 
 ## Later releases
 
-1. Update the package version and the install example. Run `bun run check` and `actionlint .github/workflows/publish.yml`.
-2. Push the reviewed commit to main and wait for the checks to pass.
-3. Publish a stable GitHub release at that commit, for example `v0.2.1` for version `0.2.1`. Drafts and prereleases do not publish to npm.
-4. Verify the [workflow](https://github.com/cedricfressin/biome-guardrails/actions/workflows/publish.yml) and run `npm view biome-guardrails version`.
+1. Update the version in `package.json` and the README examples. Run `bun run check` and `actionlint .github/workflows/publish.yml`.
+2. Push the reviewed commit to main and wait for CI to pass.
+3. Publish a stable GitHub release at that commit with the corresponding tag.
+4. Verify the workflow run and `npm view biome-guardrails version`.
 
-The publish job downloads the archive from its own check job and uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) with OIDC and provenance. Only that job gets `id-token: write`. If authentication fails, verify the npm package settings, workflow filename and repository metadata before retrying.
+The check job tests the packed distribution, runs a publish dry run and saves the tarball as the `npm-package` artifact for seven days. The publish job downloads that same archive and uses OIDC with provenance. Only that job gets `id-token: write`. Later releases have no token fallback.

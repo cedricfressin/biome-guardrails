@@ -1,6 +1,6 @@
 {
   "name": "biome-guardrails",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Factory and Cloudflare lint rules for Biome on top of Ultracite",
   "keywords": [
     "biome",
@@ -23,6 +23,7 @@
   "exports": {
     ".": "./presets/guardrails.json",
     "./backend": "./presets/backend.json",
+    "./biome/guardrails": "./presets/guardrails.json",
     "./components": "./presets/components.json",
     "./frontend": "./presets/frontend.json",
     "./organization": "./presets/organization.json",

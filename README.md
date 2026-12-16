@@ -4,17 +4,25 @@ Add [Factory AI](https://github.com/Factory-AI/eslint-plugin) and [Cloudflare](h
 
 ## Install
 
-Install from GitHub with Bun. Keep the existing `.gitignore` at your project root because Ultracite enables Git integration.
+Install from GitHub with Bun under the alias `cedricfressin`. Keep the existing `.gitignore` at your project root because Ultracite enables Git integration.
 
 ```sh
-bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 cedricfressin/biome-guardrails#v0.2.0
+bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 'cedricfressin@github:cedricfressin/biome-guardrails#v0.2.1'
 ```
 
-Once version 0.2.0 is on npm, you can replace the GitHub reference with `biome-guardrails@0.2.0`. Keep Biome pinned. Its [JavaScript plugin API](https://biomejs.dev/guides/plugins/) is in developer preview and can change between patches.
+Once 0.2.1 is published, use the [npm alias](https://docs.npmjs.com/cli/v11/using-npm/package-spec/#aliases) instead.
+
+```sh
+bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 'cedricfressin@npm:biome-guardrails@0.2.1'
+```
+
+The package is named `biome-guardrails`. If you already install it under that name, keep `"biome-guardrails"` in `extends`. Both entries load the same preset.
+
+Keep Biome pinned. Its [JavaScript plugin API](https://biomejs.dev/guides/plugins/) is in developer preview and can change between patches.
 
 ## Configure
 
-Append `biome-guardrails` once, after your existing Ultracite entries in `biome.jsonc`. This example covers a universal app.
+Append `cedricfressin/biome/guardrails` once, after your existing Ultracite entries in `biome.jsonc`. This example covers a universal app.
 
 ```jsonc
 {
@@ -22,7 +30,7 @@ Append `biome-guardrails` once, after your existing Ultracite entries in `biome.
     "ultracite/biome/core",
     "ultracite/biome/react",
     "ultracite/biome/react-native",
-    "biome-guardrails"
+    "cedricfressin/biome/guardrails"
   ]
 }
 ```
@@ -46,15 +54,15 @@ export function sum(a: number, b: number) {
 
 ## Optional Factory conventions
 
-Append these after `biome-guardrails` only where the conventions fit.
+Append these after `cedricfressin/biome/guardrails` only where the conventions fit.
 
-| Entry                           | Adds                                                                                                                                                                    |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `biome-guardrails/organization` | Dedicated files for types, enums, constants, errors and test utilities. Requires sibling tests instead of a separate `__tests__` directory. Allows enums in `enums.ts`. |
-| `biome-guardrails/backend`      | Absolute module paths, absolute Jest mock paths and a project-provided `MetaError` on direct throws.                                                                    |
-| `biome-guardrails/routes`       | Factory HTTP middleware and strict v0 schemas.                                                                                                                          |
-| `biome-guardrails/frontend`     | Web conventions for filenames, effects, memoization, routing, events, fetch and promise chains. Forbids `style` and `className`, including on native components.        |
-| `biome-guardrails/components`   | Restricts public TSX components to Factory page, module, view, layout and provider filenames.                                                                           |
+| Entry                        | Adds                                                                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cedricfressin/organization` | Dedicated files for types, enums, constants, errors and test utilities. Requires sibling tests instead of a separate `__tests__` directory. Allows enums in `enums.ts`. |
+| `cedricfressin/backend`      | Absolute module paths, absolute Jest mock paths and a project-provided `MetaError` on direct throws.                                                                    |
+| `cedricfressin/routes`       | Factory HTTP middleware and strict v0 schemas.                                                                                                                          |
+| `cedricfressin/frontend`     | Web conventions for filenames, effects, memoization, routing, events, fetch and promise chains. Forbids `style` and `className`, including on native components.        |
+| `cedricfressin/components`   | Restricts public TSX components to Factory page, module, view, layout and provider filenames.                                                                           |
 
 Custom rules report errors. Native rules keep Biome's fixes. To suppress a custom rule, give its exported name and a reason, such as `// biome-ignore lint/plugin/noExportedFunctionExpressions: framework requires an expression`.
 
