@@ -48,7 +48,7 @@ jobs:
     needs: check
     if: github.event_name == 'release' && !github.event.release.prerelease && github.repository == 'cedricfressin/biome-guardrails'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
@@ -61,12 +61,18 @@ jobs:
         with:
           name: npm-package
       - name: Publish the tested archive to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ github.ref_name == 'v0.2.1' && secrets.NPM_TOKEN || '' }}
+        run: npm publish ./biome-guardrails-*.tgz --ignore-scripts --access public --provenance
+      - name: Verify the published archive
         run: |
-          if [[ "$GITHUB_REF_NAME" == v0.2.1 ]]; then
-            : "${NODE_AUTH_TOKEN:?Set the temporary NPM_TOKEN secret for the first publication}"
-            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/initial.npmrc"
-            echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > "$NPM_CONFIG_USERCONFIG"
+          version="${GITHUB_REF_NAME#v}"
+          expected="sha512-$(openssl dgst -sha512 -binary "biome-guardrails-$version.tgz" | openssl base64 -A)"
+          for _ in {1..30}; do
+            if actual=$(npm view "biome-guardrails@$version" dist.integrity --prefer-online); then
+              break
+            fi
+            sleep 20
+          done
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Check npm availability and archive integrity for biome-guardrails@$version before retrying"
+            exit 1
           fi
-          npm publish ./biome-guardrails-*.tgz --ignore-scripts --access public --provenance
