@@ -7,10 +7,10 @@ Add [Factory AI](https://github.com/Factory-AI/eslint-plugin) and [Cloudflare](h
 Install [biome-guardrails](https://www.npmjs.com/package/biome-guardrails) with Bun under the [alias](https://docs.npmjs.com/cli/v11/using-npm/package-spec/#aliases) `cedricfressin`. Keep the existing `.gitignore` at your project root because Ultracite enables Git integration.
 
 ```sh
-bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 'cedricfressin@npm:biome-guardrails@0.2.1'
+bun add -D --exact @biomejs/biome@2.6.11 ultracite@8.3.2 'cedricfressin@npm:biome-guardrails@0.2.2'
 ```
 
-To install the same release from GitHub, replace the last argument with `cedricfressin@github:cedricfressin/biome-guardrails#v0.2.1`.
+To install the same release from GitHub, replace the last argument with `cedricfressin@github:cedricfressin/biome-guardrails#v0.2.2`.
 
 If you already install the package under its original name, keep `"biome-guardrails"` in `extends`. Both entries load the same preset.
 
