@@ -1,4 +1,0 @@
-{
-  "root": false,
-  "plugins": [{ "path": "../plugins/backend.ts", "resolutionKind": "config" }]
-}

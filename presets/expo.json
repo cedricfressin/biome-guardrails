@@ -1,0 +1,40 @@
+{
+  "root": false,
+  "linter": {
+    "rules": {
+      "a11y": {
+        "noLabelWithoutControl": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/app/**/*.{tsx,jsx}",
+        "**/app/+middleware.{ts,js}",
+        "**/App.{tsx,jsx}"
+      ],
+      "linter": {
+        "rules": {
+          "style": { "noDefaultExport": "off" },
+          "performance": { "noBarrelFile": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["**/app/**/*+api.{ts,js}"],
+      "linter": {
+        "rules": { "style": { "useFilenamingConvention": "off" } }
+      }
+    },
+    {
+      "includes": ["**/{babel,metro}.config.{js,cjs}"],
+      "linter": {
+        "rules": {
+          "style": { "noCommonJs": "off" },
+          "correctness": { "noGlobalDirnameFilename": "off" }
+        }
+      }
+    }
+  ]
+}

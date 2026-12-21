@@ -31,24 +31,9 @@ test('should require sibling tests when checking TypeScript sources', () => {
   expect(result.stderr.trim()).toBe('src/sum.ts requires src/sum.test.ts')
   expect(result.status).toBe(1)
 })
-test('should require stories and tests when checking frontend sources', () => {
-  const result = check(['Card.tsx', 'useClock.ts', 'layout.tsx'], '--frontend')
-  expect(result.status).toBe(1)
-  expect(result.stderr).toContain('Card.test.tsx')
-  expect(result.stderr).toContain('Card.stories.tsx')
-  expect(result.stderr).toContain('useClock.test.ts')
-  expect(result.stderr).not.toContain('layout')
-})
 test('should succeed when all companions exist inside the requested directory', () => {
   const result = check(
-    [
-      'other.ts',
-      'src/Card.tsx',
-      'src/Card.test.tsx',
-      'src/Card.stories.tsx',
-      'src/types.ts'
-    ],
-    '--frontend',
+    ['other.ts', 'src/sum.ts', 'src/sum.test.ts', 'src/types.ts'],
     'src'
   )
   expect(result.stderr).toBe('')
@@ -59,21 +44,14 @@ test.each([
   [['src/sum.ts', 'src/__tests__/sum.test.ts', 'src/__tests__/fixtures.ts']],
   [
     [
-      'src/card.tsx',
-      'src/__tests__/card.test.tsx',
-      'src/card.stories.tsx',
       'src/app/_layout.tsx',
-      'src/app/+not-found.tsx',
-      'src/app/+html.tsx',
       'src/app/+middleware.ts',
       'src/jest.setup.ts',
-      'src/tests/fixtures/user.ts',
-      'src/lib/services/auth.ts'
-    ],
-    '--frontend'
+      'src/tests/fixtures/user.ts'
+    ]
   ]
-])('should accept tests in __tests__ when checking %j', (files, ...args) => {
-  const result = check(files, ...args)
+])('should skip tests and framework glue when checking %j', (files) => {
+  const result = check(files)
   expect(result.stderr).toBe('')
   expect(result.status).toBe(0)
 })

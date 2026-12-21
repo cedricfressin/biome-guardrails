@@ -1,0 +1,19 @@
+{
+  "root": false,
+  "overrides": [
+    {
+      "includes": [
+        "**/app/**/*.{tsx,jsx}",
+        "**/pages/**/*.{tsx,jsx}",
+        "**/pages/api/**/*.{ts,js}",
+        "**/middleware.{ts,js}"
+      ],
+      "linter": {
+        "rules": {
+          "style": { "noDefaultExport": "off" },
+          "performance": { "noBarrelFile": "off" }
+        }
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ const { diagnostics } = require('../test-support/consumer.cjs')
 
 const universal = {
   frameworks: ['react', 'react-native'],
+  extras: ['expo'],
   files: {
     'package.json': JSON.stringify({
       name: 'consumer',
@@ -56,19 +57,11 @@ test.each([
     'src/app/(tabs)/home.tsx',
     'export { HomeScreen as default } from "~/features/home"'
   ],
-  [
-    'src/pages/account.tsx',
-    'export { AccountScreen as default } from "~/features/account"'
-  ],
   ['src/features/home/index.tsx', 'export { HomeScreen } from "./home-screen"'],
   ['src/app/users+api.ts', 'export function GET(){return new Response()}'],
   [
     'src/app/+middleware.ts',
     'export default function middleware(){return null}'
-  ],
-  [
-    'src/pages/api/users.ts',
-    'export default function handler(req: Request){return req.url}'
   ],
   [
     'src/card.native.tsx',
@@ -118,14 +111,21 @@ test('should still report undeclared test globals when linting application code'
     )
   ).toContain('lint/correctness/noUndeclaredVariables')
 })
-test('should allow colocated tests when organization is enabled', () => {
-  expect(
-    diagnostics(
-      'src/__tests__/sum.test.ts',
-      'test.each([1,2])("should add when given %i", (value)=>{expect(value+1).toBeGreaterThan(value)})',
-      { ...universal, extras: ['organization'] }
-    )
-  ).toEqual([])
+test.each([
+  [
+    'src/__tests__/sum.test.ts',
+    'test.each([1,2])("should add when given %i", (value)=>{expect(value+1).toBeGreaterThan(value)})'
+  ],
+  [
+    'src/plan/plan.ts',
+    'export type Plan="free"|"pro";export const PLANS:Plan[]=["free","pro"];export const DEFAULT_PLAN:Plan="free";export function isPaid(plan:Plan){return plan!==DEFAULT_PLAN}'
+  ],
+  [
+    'src/app/(tabs)/_layout.tsx',
+    'import { Tabs } from "expo-router";export const unstable_settings={initialRouteName:"index"};export default function TabsLayout(){return <Tabs/>}'
+  ]
+])('should keep one file per concept when linting %s', (file, code) => {
+  expect(diagnostics(file, code, universal)).toEqual([])
 })
 
 test.each([

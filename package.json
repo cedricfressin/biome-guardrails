@@ -1,7 +1,7 @@
 {
   "name": "@cedricfressin/biome",
   "version": "0.4.1",
-  "description": "Factory and Cloudflare lint rules for Biome on top of Ultracite",
+  "description": "Factory and Cloudflare lint rules for Biome on top of Ultracite, with Expo, Next.js and Astro layers",
   "keywords": [
     "biome",
     "biome-plugin",
@@ -9,7 +9,10 @@
     "lint",
     "typescript",
     "react",
-    "react-native"
+    "react-native",
+    "expo",
+    "nextjs",
+    "astro"
   ],
   "homepage": "https://github.com/cedricfressin/biome-guardrails#readme",
   "bugs": "https://github.com/cedricfressin/biome-guardrails/issues",
@@ -22,12 +25,10 @@
   "type": "module",
   "exports": {
     ".": "./presets/guardrails.json",
-    "./backend": "./presets/backend.json",
-    "./components": "./presets/components.json",
-    "./frontend": "./presets/frontend.json",
+    "./astro": "./presets/astro.json",
+    "./expo": "./presets/expo.json",
     "./guardrails": "./presets/guardrails.json",
-    "./organization": "./presets/organization.json",
-    "./routes": "./presets/routes.json"
+    "./next": "./presets/next.json"
   },
   "bin": {
     "biome-guardrails-files": "./bin/files.mjs"

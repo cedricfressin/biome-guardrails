@@ -48,7 +48,8 @@ test('should load the documented example from the npm archive', () => {
     'ultracite/biome/core',
     'ultracite/biome/react',
     'ultracite/biome/react-native',
-    '@cedricfressin/biome/guardrails'
+    '@cedricfressin/biome/guardrails',
+    '@cedricfressin/biome/expo'
   ])
   expect(readme).toContain('bun add -D @cedricfressin/biome')
   expect(readme).not.toContain('cedricfressin@npm:')

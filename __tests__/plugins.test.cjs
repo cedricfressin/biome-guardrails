@@ -72,96 +72,20 @@ const cases = {
     'const x:unknown=42;const y=x as number',
     'const x=42;const y=x as number'
   ],
-  noUseEffectInHooks: [
-    'function useClock(){useMountEffect(fn)}',
-    'function userProfile(){useMountEffect(fn)}',
-    'index.ts',
-    'frontend'
-  ],
   noDynamicStyledComponents: [
     'import css from "styled-components"; function Card(){const Box=css.div`color:red;`}',
     'import css from "styled-components";const Box=css.div`color:red;`'
   ],
-  noPlainHtmlTextElements: [
-    'const el=<p>Hello</p>',
-    'const el=<View><Text>Hello</Text></View>',
-    'Card.tsx',
-    'frontend'
-  ],
-  noExportedStringUnionTypes: [
-    'export type A="a"|"b"',
-    'export type A="a"|42',
-    'types.ts',
-    'organization'
-  ],
   fileOrganization: [
-    'export const LIMIT=1',
-    'export const db=connect()',
-    'db.ts',
-    'organization'
+    'export function f(){}',
+    'export type T=string',
+    'types.ts'
   ],
-  testFileLocation: ['export {}', 'test("a",fn)', 'a.test.ts', 'organization'],
+  testFileLocation: ['export {}', 'test("a",fn)', 'a.test.ts'],
   testUtilsOrganization: [
     'function mockUser(){}',
     'function createUser(){}',
-    'a.ts',
-    'organization'
-  ],
-  jestMockAbsolutePaths: [
-    'jest.unmock("./lib")',
-    'jest.unmock("lib")',
-    'a.test.ts',
-    'backend'
-  ],
-  absoluteImports: ['import "./lib"', 'import "lib"', 'a.ts', 'backend'],
-  useMetaError: [
-    'throw new Error("bad")',
-    'throw new MetaError("bad")',
-    'a.ts',
-    'backend'
-  ],
-  filenameMatchExport: [
-    'export function Badge(){return <Card/>}',
-    'export function Card(){return <Text/>}',
-    'Card.tsx',
-    'frontend'
-  ],
-  frontendCalls: ['React.useMemo(fn,[])', 'compute()', 'Card.tsx', 'frontend'],
-  frontendElements: [
-    'const el=<Card style={theme}/>',
-    'const el=<Card variant="large"/>',
-    'Card.tsx',
-    'frontend'
-  ],
-  frontendNavigation: [
-    'window.location.assign(url)',
-    'router.navigate(url)',
-    'Card.tsx',
-    'frontend'
-  ],
-  restrictTsxComponents: [
-    'export function Card(){return <Text/>}',
-    'function Card(){return <Text/>}',
-    'Card.tsx',
-    'components'
-  ],
-  requireRouteMiddleware: [
-    'export function GET(){return read()}',
-    'export function GET(){return handleRouteMiddleware()}',
-    'app/api/route.ts',
-    'routes'
-  ],
-  requireV0RouteHandleMiddleware: [
-    'api.handler(()=>read())',
-    'api.handler(()=>handleV0RouteMiddleware())',
-    'app/api/v0/route.ts',
-    'routes'
-  ],
-  requireV0StrictSchemas: [
-    'const User=z.object({})',
-    'const User=z.object({}).strict()',
-    'app/api/v0/schemas/user.ts',
-    'routes'
+    'a.ts'
   ]
 }
 
@@ -177,8 +101,8 @@ test('should require a behavior pair for every exported plugin rule', () => {
 })
 test.each(Object.entries(cases))(
   'should report only %s and respect its named suppression when violated',
-  (name, [bad, good, file = 'app.ts', extra]) => {
-    const options = { pluginsOnly: true, extras: extra ? [extra] : [] }
+  (name, [bad, good, file = 'app.ts']) => {
+    const options = { pluginsOnly: true }
     const run = (source) => diagnostics(file, source, options)
     expect(run(bad)).toEqual([
       expect.objectContaining({ category: 'plugin', severity: 'error' })

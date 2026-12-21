@@ -2,7 +2,6 @@
 const { test, expect } = require('@jest/globals')
 const { diagnostics } = require('../test-support/consumer.cjs')
 const base = require('../presets/guardrails.json')
-const frontend = require('../presets/frontend.json')
 
 const cases = {
   noUndeclaredDependencies: ['import "unlisted-package"', 'import "node:path"'],
@@ -187,21 +186,11 @@ const cases = {
   noArrayIndexKey: [
     'xs.map((x,index)=><Card key={index}/>)',
     'xs.map(x=><Card key={x.id}/>)'
-  ],
-  useAwaitInsteadOfThen: [
-    'function run(){return p.then(go)}',
-    'async function run(){return go(await p)}'
   ]
 }
 
-const rules = [base, frontend].flatMap((preset) =>
-  Object.entries(preset.linter.rules).flatMap(([group, entries]) =>
-    Object.keys(entries).map((rule) => ({
-      rule,
-      group,
-      extras: preset === base ? [] : ['frontend']
-    }))
-  )
+const rules = Object.entries(base.linter.rules).flatMap(([group, entries]) =>
+  Object.keys(entries).map((rule) => ({ rule, group }))
 )
 test('should require a positive and negative example when adding a native rule', () => {
   expect(Object.keys(cases).sort()).toEqual(
@@ -210,10 +199,9 @@ test('should require a positive and negative example when adding a native rule',
 })
 test.each(rules)(
   'should report $group/$rule only when violated',
-  ({ group, rule, extras }) => {
+  ({ group, rule }) => {
     const [bad, good] = cases[rule]
     const options = {
-      extras,
       files: {
         'lib.ts': 'export const x=1;export type X=number',
         'cycle.ts':

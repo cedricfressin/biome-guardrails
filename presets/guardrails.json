@@ -12,6 +12,11 @@
     {
       "path": "../plugins/hooks.ts",
       "resolutionKind": "config"
+    },
+    {
+      "path": "../plugins/organization.ts",
+      "resolutionKind": "config",
+      "includes": ["**/*.{ts,tsx}", "!**/*.d.ts"]
     }
   ],
   "linter": {
@@ -163,12 +168,7 @@
       }
     },
     {
-      "includes": [
-        "**/*.config.*",
-        "**/mocks/**",
-        "**/*.stories.*",
-        "**/App.{tsx,jsx}"
-      ],
+      "includes": ["**/*.config.*", "**/mocks/**", "**/*.stories.*"],
       "linter": {
         "rules": {
           "style": {
@@ -215,34 +215,6 @@
           "suspicious": {
             "noConsole": "off",
             "noExplicitAny": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": [
-        "**/app/**/*.{tsx,jsx}",
-        "**/pages/**/*.{tsx,jsx}",
-        "**/pages/api/**/*.{ts,js}",
-        "**/app/+middleware.{ts,js}"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "noDefaultExport": "off"
-          },
-          "performance": {
-            "noBarrelFile": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["**/app/**/*+api.{ts,js}"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useFilenamingConvention": "off"
           }
         }
       }
