@@ -1,6 +1,6 @@
 {
   "name": "@cedricfressin/biome",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Factory and Cloudflare lint rules for Biome on top of Ultracite, with Expo, Next.js and Astro layers",
   "keywords": [
     "biome",
